@@ -9,6 +9,11 @@ import { AppMark, Button } from './UI.jsx';
 export function Home({
   game,
   start,
+  membership,
+  starting=false,
+  startError,
+  retryStart,
+  subscribe,
   onPhaseChange = () => {},
   onDomainChange = () => {},
   resume,
@@ -70,18 +75,27 @@ export function Home({
       <section className="section">
         <p className="eyebrow">מפת האימונים</p>
         <h2>בוחרים את האתגר הבא</h2>
+        {membership && <section className="membership-banner panel" aria-label="מנוי ואימון ראשון">
+          <div>
+            <strong>{membership.loading ? 'בודקים את המנוי…' : membership.error ? 'לא הצלחנו לבדוק את המנוי' : membership.value?.subscription ? 'מנוי בטא פעיל ✓' : membership.value?.trialAttemptId ? 'כדי להתחיל מבחן נוסף, מפעילים מנוי' : 'המבחן הראשון עלינו'}</strong>
+            <p>{membership.value?.subscription ? 'כל האימונים פתוחים · Free while in Beta' : 'מבחן ראשון אחד בחינם לשני השלבים. מנוי הבטא בחינם לאחר אישור ההפעלה.'}</p>
+          </div>
+          {membership.error ? <Button variant="text" onClick={membership.reload}>בדיקה מחדש</Button> : <Button variant="text" disabled={membership.loading || starting} onClick={subscribe}>{membership.value?.subscription ? 'פרטי המנוי' : 'לפרטי מנוי הבטא'}</Button>}
+        </section>}
+        {starting && <p className="membership-start-status" role="status">פותחים את המבחן ושומרים אותו בחשבון…</p>}
+        {startError && <div className="error panel" role="alert"><p>{startError}</p><Button variant="text" disabled={starting} onClick={retryStart}>ניסיון נוסף לפתיחת המבחן</Button></div>}
         <div className="phase-picker panel">
-          <label>לאיזה שלב מתאמנים?
+          <label className="practice-field">לאיזה שלב מתאמנים?
             <select value={phase} onChange={event => onPhaseChange(event.target.value)}>
               {Object.entries(trainingPhases).map(([id, info]) => <option key={id} value={id}>{info.name}</option>)}
             </select>
           </label>
-          <p>{trainingPhases[phase].description}</p>
-          {phase === 'b' && <label>תחום האימון
+          {phase === 'b' && <label className="practice-field">תחום האימון
             <select value={domain} onChange={event => onDomainChange(event.target.value)}>
               {Object.entries(stageBDomains).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
             </select>
           </label>}
+          <p className="phase-description">{trainingPhases[phase].description}</p>
         </div>
         <div className="mixed panel">
           <div className="tile-icon" aria-hidden="true">
@@ -91,7 +105,7 @@ export function Home({
             <h3>אימון מתחדש</h3>
             <p>{phase === 'b' ? 'שאלות חדשות בחשיבה מילולית, כמותית וצורנית, לפי התחום שבחרתם. ארבע תשובות לכל שאלה ודרך פתרון לחזרה.' : 'מספרים משתנים, תשובות מחושבות וקטעי קריאה חדשים. השאלות נשמרות להמשך ולחזרה.'}</p>
           </div>
-          <label>
+          <label className="practice-field">
             מספר שאלות
             <select
               id="practice-count"
@@ -103,14 +117,14 @@ export function Home({
               ))}
             </select>
           </label>
-          <Button variant="primary" onClick={() => start(practiceLimit)}>
+          <Button variant="primary" disabled={starting || membership?.loading || membership?.error} onClick={() => start(practiceLimit)}>
             לאימון <span aria-hidden="true">←</span>
           </Button>
         </div>
         <div className="test-grid">
           {fixedTests.map(test => {
             const completed = game.history.some(attempt => attempt.testId === test.id && attempt.finishedAt);
-            return <Button key={test.id} variant="plain" className={`test-card panel${completed ? ' is-completed' : ''}`} onClick={() => start(test.count, test.id)}>
+            return <Button key={test.id} disabled={starting || membership?.loading || membership?.error} variant="plain" className={`test-card panel${completed ? ' is-completed' : ''}`} onClick={() => start(test.count, test.id)}>
               <img className="test-card-art" alt="" aria-hidden="true" src={testImage(completed)} />
               <strong>{test.title}</strong>
               <small>{test.count} שאלות · סדר קבוע{phase === 'b' ? ' · כל התחומים' : ''}</small>

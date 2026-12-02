@@ -1,4 +1,4 @@
-import config from './explanation-config.json';
+import config from './explanation-config.json' with {type:'json'};
 import { getAuthClient } from './firebase.js';
 import { createExplanationRequester } from './explanation-request.js';
 

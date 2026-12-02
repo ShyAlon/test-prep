@@ -136,3 +136,30 @@ test('test timers can be hidden while elapsed values and other stats remain inta
   assert.equal(props.attempt.totalMs, 65000);
   assert.equal(props.attempt.questionMs, 17000);
 });
+
+
+test('account identity and sign-out are next to the brand and Google photos have a name fallback', async () => {
+  const { App } = await server.ssrLoadModule('/src/App.jsx');
+  const { AccountIdentity } = await server.ssrLoadModule('/src/components/AccountIdentity.jsx');
+  const html = render(App, {user:{uid:'identity-test',displayName:'Trainer'},auth:{}});
+  const group = html.slice(html.indexOf('class="header-brand-account"'),html.indexOf('class="utilities"'));
+  assert.ok(group.includes('Trainer'));
+  assert.ok(group.includes('account-signout'));
+  assert.equal((html.match(/class="account-signout"/g) ?? []).length,1);
+  const photo = render(AccountIdentity, {user:{displayName:'Google Trainer',photoURL:'https://example.test/avatar.png'}});
+  assert.match(photo,/class="account-avatar"/);
+  assert.match(photo,/referrerPolicy="no-referrer"/i);
+  assert.ok(photo.includes('Google Trainer'));
+  const fallback = render(AccountIdentity, {user:{email:'trainer@example.test'},signingOut:true});
+  assert.ok(fallback.includes('trainer@example.test'));
+  assert.match(fallback,/<button[^>]*disabled=""[^>]*class="account-signout"/);
+  assert.ok(fallback.includes('יוצאים…'));
+});
+
+test('world selector uses a text-only topic heading when nested in the menu',()=>{
+  const html=render(AvatarMenu,{user:{displayName:'Test'},mode:'srd',label:'עולמות וערכות',changeMode(){}});
+  const summary=html.match(/<summary[^>]*>(.*?)<\/summary>/s)[1];
+  assert.ok(summary.includes('עולמות וערכות'));
+  assert.doesNotMatch(summary,/<img/);
+  assert.ok(html.includes('avatar-options'),'World artwork and controls remain in the expanded section');
+});

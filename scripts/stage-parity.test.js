@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 import { createAttempt } from '../src/model.js';
+import { createMembershipFixture } from './fixtures/membership.js';
 import { shareMessage } from '../src/share-result.js';
 
 // Mount the actual App and click its real controls. Only authentication/network
@@ -22,15 +23,19 @@ const button = text => {
 };
 const click = async el => { await act(async()=>{el.click();}); };
 const choose = async index => click(document.querySelectorAll('input[name="answer"]')[index]);
-const mount = async () => {
+const parityMembership = {get:async()=>({trialAttemptId:null,subscription:{plan:'beta',status:'active'}}),beginTrial:async()=>({trialAttemptId:null,subscription:{plan:'beta',status:'active'}})};
+const mount = async (membershipClient=parityMembership) => {
   root=createRoot(document.getElementById('root'));
-  await act(async()=>root.render(React.createElement(App,{user:{uid,displayName:'Local test'},auth:{currentUser:null}})));
+  await act(async()=>root.render(React.createElement(App,{user:{uid,displayName:'Local test'},auth:{currentUser:null},membershipClient})));
 };
 const unmount = async () => { if(root){await act(async()=>root.unmount());root=null;} };
 const text = () => document.body.textContent;
 before(async()=>{
   for(const [name,value] of Object.entries({window:dom.window,document:dom.window.document,localStorage:dom.window.localStorage,HTMLElement:dom.window.HTMLElement,HTMLDetailsElement:dom.window.HTMLDetailsElement,ResizeObserver:class{observe(){} disconnect(){}},IS_REACT_ACT_ENVIRONMENT:true})) Object.defineProperty(globalThis,name,{configurable:true,writable:true,value});
   window.scrollTo=()=>{};
+  window.confirm=()=>true;
+  dom.window.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+  dom.window.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new window.Event('close'));};
   dom.window.HTMLElement.prototype.scrollIntoView=()=>{};
   server=await createServer({server:{middlewareMode:true,ws:false,watch:null},appType:'custom',logLevel:'error',plugins:[{
     name:'test-explanation-transport',enforce:'pre',
@@ -172,4 +177,112 @@ test('phase and area selectors start the requested practice and preserve a pause
   assert.equal(document.querySelector('.phase-picker select').value,'a');
   await click(button('ממשיכים את'));
   assert.equal(saved().active.phase,'b');assert.deepEqual(saved().active.rounds,snapshot);
+});
+
+test('one free test across phases: gate, cancel, explicit beta checkout and return to the selected fixed set',async()=>{
+  localStorage.clear();const membership=createMembershipFixture();
+  await mount(membership.client);
+  await click(button('לאימון'));
+  assert.equal(saved().active.rounds.length,20);
+  const original=saved().active;
+  assert.equal(membership.value.trialAttemptId,String(original.id));
+  await click(button('שמירה והפסקה'));
+  const phase=document.querySelector('.phase-picker select');
+  await act(async()=>{phase.value='b';phase.dispatchEvent(new window.Event('change',{bubbles:true}));});
+  await click([...document.querySelectorAll('.test-card')][0]);
+  assert.ok(document.querySelector('dialog[open]'));
+  assert.ok(text().includes('ממשיכים להתאמן עם מנוי'));
+  assert.deepEqual(saved().active,original);
+  await click(button('להתחלת ההרשמה למנוי'));
+  assert.equal(membership.activations,0);
+  await click(button('בחירת מנוי הבטא'));
+  assert.ok(text().includes('Free while in Beta'));assert.ok(text().includes('₪0'));
+  assert.equal(document.querySelectorAll('input[autocomplete="cc-number"]').length,0);
+  await click(button('סגירה'));
+  assert.equal(membership.activations,0,'Closing checkout must not activate a subscription');
+  await click(button('ממשיכים את'));
+  assert.deepEqual(saved().active,original,'Trial remains resumable without subscribing');
+  await click(button('שמירה והפסקה'));
+  await click([...document.querySelectorAll('.test-card')][0]);
+  await click(button('להתחלת ההרשמה למנוי'));await click(button('בחירת מנוי הבטא'));
+  await click(button('הפעלת המנוי בחינם'));
+  assert.equal(membership.activations,1);assert.ok(text().includes('המנוי שלכם פעיל'));
+  await click(button('ממשיכים למבחן'));
+  assert.equal(saved().active.testId,'stage-b-fixed-1');
+  await click(button('שמירה והפסקה'));await unmount();await mount(membership.client);
+  assert.ok(text().includes('מנוי בטא פעיל'));
+  await click(button('לאימון'));
+  assert.equal(saved().active.phase,'b');
+});
+
+test('existing histories use up the trial; activation failure offers retry and does not unlock tests',async()=>{
+  localStorage.clear();const membership=createMembershipFixture();
+  const old=createAttempt(5,111);old.finishedAt=222;old.answers=old.rounds.map(round=>({choice:round.question.correct,correct:true,ms:100}));
+  localStorage.setItem(key,JSON.stringify({sound:false,history:[old]}));
+  await mount(membership.client);
+  assert.equal(membership.value.trialAttemptId,'111');
+  await click(button('לאימון'));assert.equal(saved()?.active,undefined);
+  await click(button('להתחלת ההרשמה למנוי'));await click(button('בחירת מנוי הבטא'));
+  const activate=membership.client.activate;
+  membership.client.activate=async()=>{throw new Error('Offline');};
+  await click(button('הפעלת המנוי בחינם'));
+  assert.ok(document.querySelector('dialog [role="alert"]'));assert.equal(membership.value.subscription,null);
+  membership.client.activate=activate;await click(button('הפעלת המנוי בחינם'));
+  assert.equal(membership.value.subscription.status,'active');
+  await click(button('ממשיכים למבחן'));assert.ok(saved().active);
+  assert.equal(saved().history.length,1);
+});
+
+test('lost trial acknowledgement retries the saved snapshot instead of consuming another test',async()=>{
+  localStorage.clear();const membership=createMembershipFixture();const begin=membership.client.beginTrial;let fail=true;
+  membership.client.beginTrial=async id=>{const value=await begin(id);if(fail){fail=false;throw new Error('Lost response');}return value;};
+  await mount(membership.client);await click(button('לאימון'));
+  const pending=saved().pendingAttempt;
+  assert.ok(pending);assert.equal(saved()?.active,undefined);
+  assert.ok(text().includes('המבחן נשמר'));
+  await click(button('ניסיון נוסף לפתיחת המבחן'));
+  assert.deepEqual(saved().active,pending);assert.equal(saved().pendingAttempt,null);
+  assert.equal(membership.value.trialAttemptId,String(pending.id));
+});
+
+test('beta activation shows waiting feedback, prevents duplicate clicks and keeps access locked until success',async()=>{
+  localStorage.clear();const membership=createMembershipFixture({trialAttemptId:'used',trialStartedAt:1,subscription:null});
+  let finish;const activate=membership.client.activate;
+  membership.client.activate=()=>new Promise(resolve=>{finish=async()=>resolve(await activate());});
+  await mount(membership.client);await click(button('לאימון'));
+  await click(button('להתחלת ההרשמה למנוי'));await click(button('בחירת מנוי הבטא'));
+  await click(button('הפעלת המנוי בחינם'));
+  assert.ok(button('מפעילים את המנוי').disabled);assert.ok(text().includes('שומרים את המנוי'));
+  await click(button('מפעילים את המנוי'));
+  assert.equal(membership.activations,0);assert.equal(saved()?.active,undefined);
+  await act(async()=>finish());
+  assert.equal(membership.activations,1);assert.ok(text().includes('המנוי שלכם פעיל'));
+});
+
+test('unavailable membership check disables new tests and supports a safe retry',async()=>{
+  localStorage.clear();const membership=createMembershipFixture();const get=membership.client.get;
+  membership.client.get=async()=>{throw new Error('Offline');};
+  await mount(membership.client);
+  assert.ok(button('לאימון').disabled);assert.ok([...document.querySelectorAll('.test-card')].every(button=>button.disabled));
+  membership.client.get=get;await click(button('בדיקה מחדש'));
+  assert.ok(!button('לאימון').disabled);await click(button('לאימון'));assert.ok(saved().active);
+});
+
+for(const [label,initial,expected] of [
+  ['trial available',{trialAttemptId:null,subscription:null},'מבחן ניסיון זמין'],
+  ['trial used',{trialAttemptId:'used',subscription:null},'מבחן הניסיון נוצל'],
+  ['beta subscriber',{trialAttemptId:'used',subscription:{plan:'beta',status:'active'}},'מנוי בטא פעיל'],
+]) test(`account dialog shows the signed-in identity and ${label} status`,async()=>{
+  localStorage.clear();const membership=createMembershipFixture(initial);await mount(membership.client);
+  await click(document.querySelector('.topbar-menu > summary'));
+  await click(button('חשבון ועדכונים'));
+  const dialog=document.querySelector('dialog[open]');assert.ok(dialog);
+  assert.ok(dialog.textContent.includes('Local test'));
+  assert.ok(dialog.querySelector('.account-profile-avatar'));
+  assert.ok(dialog.textContent.includes(expected));
+  assert.ok(dialog.textContent.includes('עדכוני האפליקציה'));
+  assert.equal(document.querySelector('.topbar-menu').open,false);
+  await click(button('סגירה'));
+  assert.equal(document.querySelector('dialog'),null);
+  assert.equal(document.activeElement,document.querySelector('.topbar-menu > summary'));
 });

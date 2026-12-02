@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DatabaseSync } from 'node:sqlite';
+import { database } from './fixtures/d1.js';
 import { readFileSync } from 'node:fs';
 import { explainWithCache } from '../worker/cache.js';
 import { createHandler } from '../worker/index.js';
@@ -8,20 +8,6 @@ import { verifyFirebaseToken } from '../worker/auth.js';
 import { createExplanationRequester } from '../src/explanation-request.js';
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
 
-function database() {
-  const sqlite = new DatabaseSync(':memory:');
-  sqlite.exec(readFileSync(new URL('../worker/migrations/0001_explanations.sql', import.meta.url), 'utf8'));
-  const statement = (sql, args = []) => ({
-    bind: (...values) => statement(sql, values),
-    first: async () => sqlite.prepare(sql).get(...args) ?? null,
-    run: async () => ({ meta: sqlite.prepare(sql).run(...args) }),
-  });
-  return { prepare: sql => statement(sql), batch: async statements => {
-    sqlite.exec('BEGIN');
-    try { const results = []; for (const s of statements) results.push(await s.run()); sqlite.exec('COMMIT'); return results; }
-    catch (error) { sqlite.exec('ROLLBACK'); throw error; }
-  } };
-}
 const question = { prompt: '2 + 2 = ?', choices: ['3', '4'], correct: 1 };
 const params = db => ({ db, hash: 'hash', uid: 'user', model: 'test', monthlyLimit: 2000, generate: async () => 'הסבר' });
 

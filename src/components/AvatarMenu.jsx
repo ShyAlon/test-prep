@@ -10,7 +10,7 @@ export function AvatarMenu({ user, mode, changeMode, label }) {
   return (
     <>
     <Dropdown ref={menu} className="avatar-menu" label={label ?? 'תפריט אווטאר ובחירת עולם'} summary={<>
-        <img alt="" src={creatureCard(creatureModes[mode].avatar).image} />
+        {!label && <img alt="" src={creatureCard(creatureModes[mode].avatar).image} />}
         <span className={label ? undefined : 'account-name'} title={label ? undefined : user.email ?? user.displayName ?? ''}>
           {label ?? (user.displayName || user.email || 'מאמן')}
         </span>

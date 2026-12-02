@@ -1,8 +1,11 @@
-import { UpdateButton } from './components/UpdateButton.jsx';
+import { createMembershipClient } from './membership-client.js';
+import { useMembership } from './useMembership.js';
+import { SubscriptionDialog } from './components/SubscriptionDialog.jsx';
+import { AccountDialog } from './components/AccountDialog.jsx';
 import { ShareButton } from './components/ShareButton.jsx';
 import { createBattle, withChampionSelection, settleChampionLosses } from './battle.js';
 import { submitPracticeAnswer } from './practice-rewards.js';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import { signOut } from 'firebase/auth';
 import { createAttempt, moveQuestion, playFeedback, generatedOnlyGame } from './model.js';
 import { companionFor, validMode, localTheme } from './creatures.js';
@@ -12,6 +15,7 @@ import { canImportLegacyGame, importLegacyGame, readGame, saveGame } from './pro
 import { Magnifier } from './Magnifier.jsx';
 import { useBehaviorTracking } from './useBehaviorTracking.js';
 import { Brand, Button } from './components/UI.jsx';
+import { AccountIdentity } from './components/AccountIdentity.jsx';
 import { AvatarMenu } from './components/AvatarMenu.jsx';
 import { TopBarMenu, MenuSection } from './components/TopBarMenu.jsx';
 import { HelpDialog, TermsDialog, Backpack } from './components/Dialogs.jsx';
@@ -20,7 +24,7 @@ import { Quiz } from './components/Quiz.jsx';
 import { Results } from './components/Results.jsx';
 import { BottomBar } from './components/BottomBar.jsx';
 
-export function App({ user, auth }) {
+export function App({ user, auth, membershipClient }) {
   const topbar = useRef(null);
   const bottomBar = useRef(null);
   useEffect(() => {
@@ -48,6 +52,12 @@ export function App({ user, auth }) {
   const [accountError, setAccountError] = useState('');
   const [signingOut, setSigningOut] = useState(false);
   const current = useRef(game);
+  const client=useMemo(()=>membershipClient ?? createMembershipClient(auth),[auth,membershipClient]);
+  const membership=useMembership(client,game);
+  const [starting,setStarting]=useState(false);
+  const startingRef=useRef(false);
+  const [startError,setStartError]=useState('');
+  const [subscriptionRequest,setSubscriptionRequest]=useState(null);
   const [view, setView] = useState('home');
   const [resultId, setResultId] = useState(null);
   const [dialog, setDialog] = useState(null);
@@ -129,17 +139,46 @@ export function App({ user, auth }) {
     window.scrollTo(0, 0);
   }
 
-  function start(limit, testId = 'practice') {
-    if (active && !window.confirm('יש אימון פתוח. להתחיל אימון חדש במקומו?')) return;
-    const attempt = createAttempt(limit, Date.now(), creatureMode, testId, { phase: game.trainingPhase, domain: game.stageBDomain });
-    behavior.track('test_start', {
-      testId: attempt.testId,
-      attemptId: String(attempt.id),
-      count: attempt.rounds.length,
-    });
-    update({ active: attempt });
-    go('quiz');
+  async function launchAttempt(attempt) {
+    if(startingRef.current)return;
+    startingRef.current=true;setStarting(true);setStartError('');
+    // Retain the exact trial snapshot/ID if an acknowledgement is lost.
+    update({pendingAttempt:attempt});
+    try {
+      const value=await client.beginTrial(String(attempt.id));
+      membership.setValue(value);
+      update({active:attempt,pendingAttempt:null});
+      behavior.track('test_start',{testId:attempt.testId,attemptId:String(attempt.id),count:attempt.rounds.length});
+      go('quiz');
+    } catch(error) {
+      if(error.code==='subscription-required') {
+        update({pendingAttempt:null});
+        await membership.reload();
+        setSubscriptionRequest({limit:attempt.rounds.length,testId:attempt.testId});setDialog('subscription-required');
+      } else setStartError('לא הצלחנו לפתוח את המבחן. המבחן נשמר; נסו שוב כדי להמשיך בו.');
+    } finally {startingRef.current=false;setStarting(false);}
   }
+
+  function start(limit, testId = 'practice') {
+    if(startingRef.current || membership.loading || membership.error)return;
+    const value=membership.value;
+    const pending=current.current.pendingAttempt;
+    const ownPending=pending && String(pending.id)===value?.trialAttemptId;
+    if(!value?.subscription && (value?.trialAttemptId || current.current.history.length || active) && !ownPending) {
+      setSubscriptionRequest({limit,testId});setDialog('subscription-required');return;
+    }
+    if (active && !window.confirm('יש אימון פתוח. להתחיל אימון חדש במקומו?')) return;
+    const attempt=pending ?? createAttempt(limit, Date.now(), creatureMode, testId, { phase: game.trainingPhase, domain: game.stageBDomain });
+    void launchAttempt(attempt);
+  }
+
+  useEffect(()=>{
+    const pending=current.current.pendingAttempt;
+    if(pending && !starting && !membership.loading && !membership.error &&
+      (membership.value?.subscription || membership.value?.trialAttemptId===String(pending.id))) {
+      update({active:pending,pendingAttempt:null});
+    }
+  },[membership.value,starting]);
 
   function pause() {
     checkpoint.current?.();
@@ -239,7 +278,10 @@ export function App({ user, auth }) {
     <>
       <header ref={topbar} className="topbar">
         <div className="topbar-inner">
-          <Brand onClick={pause} theme={creatureMode === localTheme?.mode ? localTheme : null} />
+          <div className="header-brand-account">
+            <Brand onClick={pause} theme={creatureMode === localTheme?.mode ? localTheme : null} />
+            <AccountIdentity user={user} signingOut={signingOut} logout={logout} />
+          </div>
           <div className="utilities">
             <Button
               variant="utility"
@@ -319,13 +361,10 @@ export function App({ user, auth }) {
                 </Button>
                 <ShareButton variant="plain" label="↗ שיתוף" onOpen={() => checkpoint.current?.()} />
               </MenuSection>
-              <MenuSection title="חשבון ועדכונים">
-                <p className="menu-account">{user.displayName || user.email || 'מאמן'}</p>
-                <UpdateButton beforeUpdate={()=>{checkpoint.current?.();saveGame(current.current,user.uid);}} />
-                <Button variant="plain" type="button" disabled={signingOut} onClick={logout}>
-                  <span aria-hidden="true">↪</span> {signingOut ? 'יוצאים…' : 'יציאה'}
-                </Button>
-              </MenuSection>
+              <Button variant="plain" className="menu-dialog-trigger" aria-haspopup="dialog" aria-expanded={dialog==='account'}
+                onClick={()=>{checkpoint.current?.();setDialog('account');}}>
+                חשבון ועדכונים <span aria-hidden="true">←</span>
+              </Button>
             </TopBarMenu>
           </div>
         </div>
@@ -392,6 +431,11 @@ export function App({ user, auth }) {
             }
             importLegacy={importLegacy}
             game={game}
+            membership={membership}
+            starting={starting}
+            startError={startError}
+            retryStart={()=>current.current.pendingAttempt && launchAttempt(current.current.pendingAttempt)}
+            subscribe={()=>{setSubscriptionRequest(null);setDialog('subscription');}}
             onPhaseChange={trainingPhase => update({ trainingPhase })}
             onDomainChange={stageBDomain => update({ stageBDomain })}
             start={start}
@@ -407,7 +451,17 @@ export function App({ user, auth }) {
           />
         )}
       </main>
+      {dialog==='account' && <AccountDialog user={user} membership={membership}
+        close={()=>setDialog(null)}
+        subscribe={()=>{setSubscriptionRequest(null);setDialog('subscription');}}
+        beforeUpdate={()=>{checkpoint.current?.();saveGame(current.current,user.uid);}} />}
       {helpOpen && <HelpDialog close={() => setDialog(null)} />}
+      {dialog?.startsWith('subscription') && <SubscriptionDialog
+        required={dialog==='subscription-required'} subscription={membership.value?.subscription}
+        close={()=>{setDialog(null);setSubscriptionRequest(null);}}
+        activate={async()=>{const value=await client.activate();membership.setValue(value);}}
+        continueTest={subscriptionRequest ? ()=>{const request=subscriptionRequest;setDialog(null);setSubscriptionRequest(null);start(request.limit,request.testId);} : undefined}
+      />}
       {termsOpen && <TermsDialog close={() => setDialog(null)} />}
       {magnifierOpen && !dialog && (
         <Magnifier
