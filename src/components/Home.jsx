@@ -1,4 +1,5 @@
-import { fixedTests } from '../model.js';
+import { fixedTestsForPhase } from '../practice-catalog.js';
+import { trainingPhases, stageBDomains, validTrainingPhase } from '../training-phases.js';
 import React, { useState } from 'react';
 import { creatureModes, creatureCard, localTheme } from '../creatures.js';
 import { attemptTitle, countCorrect, formatDate } from '../practice-summary.js';
@@ -8,12 +9,17 @@ import { AppMark, Button } from './UI.jsx';
 export function Home({
   game,
   start,
+  onPhaseChange = () => {},
+  onDomainChange = () => {},
   resume,
   showResults,
   legacyAvailable,
   importLegacy,
   mode = 'srd',
 }) {
+  const phase = validTrainingPhase(game.trainingPhase);
+  const domain = game.stageBDomain ?? 'all';
+  const fixedTests = fixedTestsForPhase(phase);
   const noun = mode === localTheme?.mode ? localTheme.manifest.singular ?? 'יצור' : 'יצור';
   const theme = mode === localTheme?.mode ? localTheme : null;
   const testImage = completed => {
@@ -45,6 +51,7 @@ export function Home({
             <em>{mode === localTheme?.mode ? localTheme.manifest.hero ?? 'של היצורים' : 'של היצורים'}</em>
           </h1>
           <p>בוחרים את אורך האימון, עונים על שאלות ופוגשים {noun} חדש בכל סיבוב!</p>
+          <p className="backpack-rules">תשובה נכונה מצרפת חבר; תשובה שגויה מוציאה חבר אקראי מהתיק של העולם הנוכחי, אם יש בו חברים.</p>
           {game.active && (
             <Button variant="primary" onClick={resume}>
               ממשיכים את {attemptTitle(game.active)} <span aria-hidden="true">←</span>
@@ -63,13 +70,26 @@ export function Home({
       <section className="section">
         <p className="eyebrow">מפת האימונים</p>
         <h2>בוחרים את האתגר הבא</h2>
+        <div className="phase-picker panel">
+          <label>לאיזה שלב מתאמנים?
+            <select value={phase} onChange={event => onPhaseChange(event.target.value)}>
+              {Object.entries(trainingPhases).map(([id, info]) => <option key={id} value={id}>{info.name}</option>)}
+            </select>
+          </label>
+          <p>{trainingPhases[phase].description}</p>
+          {phase === 'b' && <label>תחום האימון
+            <select value={domain} onChange={event => onDomainChange(event.target.value)}>
+              {Object.entries(stageBDomains).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+            </select>
+          </label>}
+        </div>
         <div className="mixed panel">
           <div className="tile-icon" aria-hidden="true">
             ✨
           </div>
           <div>
             <h3>אימון מתחדש</h3>
-            <p>מספרים משתנים, תשובות מחושבות וקטעי קריאה חדשים. השאלות נשמרות להמשך ולחזרה.</p>
+            <p>{phase === 'b' ? 'שאלות חדשות בחשיבה מילולית, כמותית וצורנית, לפי התחום שבחרתם. ארבע תשובות לכל שאלה ודרך פתרון לחזרה.' : 'מספרים משתנים, תשובות מחושבות וקטעי קריאה חדשים. השאלות נשמרות להמשך ולחזרה.'}</p>
           </div>
           <label>
             מספר שאלות
@@ -93,7 +113,7 @@ export function Home({
             return <Button key={test.id} variant="plain" className={`test-card panel${completed ? ' is-completed' : ''}`} onClick={() => start(test.count, test.id)}>
               <img className="test-card-art" alt="" aria-hidden="true" src={testImage(completed)} />
               <strong>{test.title}</strong>
-              <small>{test.count} שאלות · סדר קבוע</small>
+              <small>{test.count} שאלות · סדר קבוע{phase === 'b' ? ' · כל התחומים' : ''}</small>
               <span>{completed ? '✓ הושלם' : game.active?.testId === test.id ? 'בתהליך' : 'טרם הושלם'}</span>
             </Button>;
           })}

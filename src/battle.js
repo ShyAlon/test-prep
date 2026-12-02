@@ -1,5 +1,6 @@
+import { seedFor } from './random.js';
 import { creatureCard, creaturesForMode } from './creatures.js';
-import { seedFor, recruitCreature, elementMultiplier } from './combat-rules.js';
+import { recruitCreature, elementMultiplier } from './combat-rules.js';
 
 export function createBattle(attempt, mode) {
   const allies = attempt.answers.flatMap((answer,index) => {
@@ -75,7 +76,7 @@ export function withChampionSelection(battle, collection={}, collectionStats={},
   return {...battle,version:2,mode,slots:battle.enemies.length,pool,allies,
     needsChampion:untouched,phase:untouched&&!pool.length?'empty':battle.phase};
 }
-export function hasChampion(battle) {
+function hasChampion(battle) {
   return battle.allies.some(c=>c.hp>0)||(battle.allies.length<battle.slots&&battle.pool.some(c=>c.remaining>0));
 }
 export function selectChampion(battle,key) {
@@ -89,7 +90,7 @@ export function selectChampion(battle,key) {
   return {...battle,phase:'active',pool:battle.pool.map((c,i)=>i===index?{...c,remaining:c.remaining-1}:c),
     allies:[...battle.allies,unit],allyIndex:battle.allies.length,needsChampion:false,side:'ally',guarding:false};
 }
-export function bestChampion(battle) {
+function bestChampion(battle) {
   const enemy=battle.enemies[battle.enemyIndex];
   const options=[...battle.allies.filter(c=>c.hp>0),...(battle.allies.length<battle.slots?battle.pool.filter(c=>c.remaining>0):[])];
   return options.sort((a,b)=>b.attack*elementMultiplier(b.element,enemy.element)-a.attack*elementMultiplier(a.element,enemy.element))[0]?.key;

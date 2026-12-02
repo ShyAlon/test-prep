@@ -1,0 +1,175 @@
+import test, { before, after, afterEach } from 'node:test';
+import assert from 'node:assert/strict';
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { JSDOM } from 'jsdom';
+import { createServer } from 'vite';
+import { createAttempt } from '../src/model.js';
+import { shareMessage } from '../src/share-result.js';
+
+// Mount the actual App and click its real controls. Only authentication/network
+// explanation generation are substituted; no external account or paid API is used.
+const dom = new JSDOM('<!doctype html><div id="root"></div>', {url:'http://localhost/'});
+let server, App, root, explanationCalls, resolveExplanation, rejectExplanation;
+const browserErrors=[];
+dom.window.addEventListener('error',event=>browserErrors.push(event.error));
+const uid = 'stage-parity-local';
+const key = `poke-training.v1.user.${uid}`;
+const saved = () => JSON.parse(localStorage.getItem(key));
+const button = text => {
+  const found = [...document.querySelectorAll('button,summary')].find(el => el.textContent.trim().includes(text));
+  assert.ok(found, `Control exists: ${text}`); return found;
+};
+const click = async el => { await act(async()=>{el.click();}); };
+const choose = async index => click(document.querySelectorAll('input[name="answer"]')[index]);
+const mount = async () => {
+  root=createRoot(document.getElementById('root'));
+  await act(async()=>root.render(React.createElement(App,{user:{uid,displayName:'Local test'},auth:{currentUser:null}})));
+};
+const unmount = async () => { if(root){await act(async()=>root.unmount());root=null;} };
+const text = () => document.body.textContent;
+before(async()=>{
+  for(const [name,value] of Object.entries({window:dom.window,document:dom.window.document,localStorage:dom.window.localStorage,HTMLElement:dom.window.HTMLElement,HTMLDetailsElement:dom.window.HTMLDetailsElement,ResizeObserver:class{observe(){} disconnect(){}},IS_REACT_ACT_ENVIRONMENT:true})) Object.defineProperty(globalThis,name,{configurable:true,writable:true,value});
+  window.scrollTo=()=>{};
+  dom.window.HTMLElement.prototype.scrollIntoView=()=>{};
+  server=await createServer({server:{middlewareMode:true,ws:false,watch:null},appType:'custom',logLevel:'error',plugins:[{
+    name:'test-explanation-transport',enforce:'pre',
+    transform(_code,id){if(id.endsWith('/src/explanations.js')) return 'export const requestExplanation = question => globalThis.__parityExplanation(question);';},
+  }]});
+  ({App}=await server.ssrLoadModule('/src/App.jsx'));
+});
+afterEach(async()=>{await unmount();delete globalThis.__parityExplanation;assert.deepEqual(browserErrors.splice(0),[],'No uncaught UI errors');});
+after(async()=>{await server?.close();dom.window.close();});
+
+for(const {label,phase,domain,testId} of [
+  {label:'Stage A baseline',phase:'a'},
+  ...['verbal','quantitative','figural'].map(domain=>({label:`Stage B ${domain}`,phase:'b',domain})),
+  {label:'Stage B fixed set',phase:'b',testId:'stage-b-fixed-1'},
+]) test(`${label}: hints, explanations, timers, navigation, save/resume, rewards and results work through the real App`,async()=>{
+  localStorage.clear(); explanationCalls=[];
+  globalThis.__parityExplanation=question=>{explanationCalls.push(question);return new Promise((resolve,reject)=>{resolveExplanation=resolve;rejectExplanation=reject;});};
+  const attempt=createAttempt(5,12345,'srd',testId??'practice',{phase,domain});
+  // Two real generated snapshots keep the full completion path fast.
+  attempt.rounds=attempt.rounds.slice(0,2);
+  attempt.questionMs=7300;attempt.totalMs=18000;
+  localStorage.setItem(key,JSON.stringify({trainingPhase:phase,stageBDomain:domain??'all',sound:false,active:attempt,history:[],collection:{bat:2},collectionStats:{}}));
+  await mount(); await click(button('ממשיכים את'));
+  assert.equal(document.querySelectorAll('input[name="answer"]').length,4);
+  assert.ok(button('בדיקת תשובה').disabled);
+  const question=attempt.rounds[0].question;
+  await click(document.querySelector('.hint-button'));
+  assert.equal(document.querySelectorAll('.answer.hinted').length,2);
+  assert.ok(document.querySelectorAll('.answer')[question.correct].classList.contains('hinted'));
+  assert.equal(saved().active.hintCount,1);
+  assert.equal(saved().active.answers.length,0);
+  await click(document.querySelector('.hint-button'));
+  assert.equal(saved().active.hintCount,1,'Repeated clicks while a hint is showing do not count twice');
+  const hintDistractors=saved().active.hintDistractors;
+  await click(button('שמירה והפסקה'));await unmount();await mount();await click(button('ממשיכים את'));
+  await click(document.querySelector('.hint-button'));
+  assert.deepEqual(saved().active.hintDistractors,hintDistractors,'Reload preserves the selected hint distractor');
+  assert.equal(saved().active.hintCount,2);
+  assert.ok(document.querySelectorAll('.answer')[question.correct].classList.contains('hinted'));
+  assert.ok(!text().includes('בקשת הסבר נוסף'),'AI explanation unlocks after submission');
+  await click(button('הסתרת זמנים'));
+  assert.ok(!text().includes('זמן לשאלה'));
+  await click(button('הצגת זמנים'));
+  assert.ok(text().includes('זמן לשאלה'));
+  await choose(question.correct); await click(button('בדיקת תשובה'));
+  assert.equal(saved().active.answers[0].correct,true);
+  assert.ok(document.querySelector('fieldset.answers').disabled);
+  assert.ok(document.querySelector('.hint-button').disabled);
+  assert.ok(saved().active.answers[0].recruit);
+  const correctCollection=saved().collection;
+  assert.equal(Object.values(correctCollection).reduce((s,n)=>s+n,0),3);
+  await click(button('הצגת דרך הפתרון'));
+  assert.ok(text().includes(question.explanation));
+  await click(button('בקשת הסבר נוסף'));
+  assert.ok(button('מכינים הסבר').disabled);
+  assert.ok(document.querySelector('.explanation-spinner'));
+  assert.equal(document.querySelector('[aria-busy="true"]')!==null,true);
+  await click(button('מכינים הסבר'));
+  assert.equal(explanationCalls.length,1);
+  assert.deepEqual(JSON.parse(JSON.stringify(explanationCalls[0])),question);
+  await act(async()=>resolveExplanation('הסבר בדיקה עם דרך פתרון'));
+  assert.ok(text().includes('הסבר בדיקה עם דרך פתרון'));
+  assert.ok(!document.querySelector('.explanation-spinner'));
+  await click(button('לשאלה הבאה'));
+  const draft=(attempt.rounds[1].question.correct+1)%4;
+  await choose(draft);
+  const draftMs=saved().active.questionMs;
+  await click(button('לשאלה הקודמת'));
+  assert.ok(document.querySelector('fieldset.answers').disabled);
+  assert.deepEqual(saved().collection,correctCollection);
+  await click(button('לשאלה הבאה'));
+  assert.ok(document.querySelectorAll('input[name="answer"]')[draft].checked);
+  assert.equal(saved().active.questionMs,draftMs,'Back/forward retains draft elapsed time');
+  const questionSnapshot=saved().active.rounds;
+  await click(button('שמירה והפסקה')); await unmount(); await mount();
+  await click(button('ממשיכים את'));
+  assert.deepEqual(saved().active.rounds,questionSnapshot);
+  assert.equal(saved().active.hintCount,2);
+  assert.ok(document.querySelectorAll('input[name="answer"]')[draft].checked);
+  await click(button('בדיקת תשובה'));
+  assert.equal(saved().active.answers[1].correct,false);
+  assert.ok(saved().active.answers[1].lostCreature);
+  const wrongCollection=saved().collection;
+  assert.equal(Object.values(wrongCollection).reduce((s,n)=>s+n,0),2);
+  await click(button('בקשת הסבר נוסף'));
+  await act(async()=>rejectExplanation(new Error('Temporary outage')));
+  assert.ok(document.querySelector('[role="alert"]'));
+  await click(button('ניסיון נוסף לקבלת הסבר'));
+  await act(async()=>resolveExplanation('הסבר לאחר ניסיון נוסף'));
+  assert.ok(text().includes('הסבר לאחר ניסיון נוסף'));
+  await click(button('לשאלה הקודמת')); await click(button('לשאלה הבאה'));
+  assert.deepEqual(saved().collection,wrongCollection,'Review does not repeat a reward or loss');
+  await click(button('לתוצאות האימון'));
+  const completed=saved().history[0];
+  assert.equal(saved().active,null);assert.equal(completed.answers.length,2);
+  assert.equal(completed.battle.enemies.length,1);
+  assert.ok(text().includes('האימון הושלם'));
+  assert.ok(text().includes('זירת היסודות'));
+  assert.equal(document.querySelectorAll('.ai-explanation').length,2,'Every review question can request an explanation');
+  assert.match(shareMessage(completed),/1 מתוך 2/);
+  if(phase==='b') assert.match(shareMessage(completed),/שלב ב׳/);
+  if(domain==='figural') assert.equal(document.querySelectorAll('.reasoning-diagram').length,2,'Review retains both diagrams');
+  await click(button('חזרה למחנה'));
+  assert.equal(document.querySelectorAll('.history-list button').length,1);
+  if(testId) assert.ok(document.querySelector('.test-card.is-completed'));
+});
+
+for(const phase of ['a','b']) test(`Stage ${phase.toUpperCase()}: continuing while an explanation loads cannot show a stale answer on the next question`,async()=>{
+  localStorage.clear();const resolvers=[];
+  globalThis.__parityExplanation=()=>new Promise(resolve=>resolvers.push(resolve));
+  const attempt=createAttempt(5,54321,'srd','practice',{phase});
+  localStorage.setItem(key,JSON.stringify({sound:false,active:attempt,history:[]}));
+  await mount();await click(button('ממשיכים את'));
+  await choose(attempt.rounds[0].question.correct);await click(button('בדיקת תשובה'));
+  await click(button('בקשת הסבר נוסף'));
+  assert.ok(document.querySelector('.explanation-spinner'));
+  await click(button('לשאלה הבאה'));
+  await act(async()=>resolvers[0]('STALE PREVIOUS EXPLANATION'));
+  assert.ok(!text().includes('STALE PREVIOUS EXPLANATION'));
+  await choose(attempt.rounds[1].question.correct);await click(button('בדיקת תשובה'));
+  await click(button('בקשת הסבר נוסף'));
+  await act(async()=>resolvers[1]('CURRENT EXPLANATION'));
+  assert.ok(text().includes('CURRENT EXPLANATION'));
+  assert.ok(!text().includes('STALE PREVIOUS EXPLANATION'));
+});
+
+test('phase and area selectors start the requested practice and preserve a paused Stage B test when returning to Stage A',async()=>{
+  localStorage.clear();await mount();
+  const select=async(element,value)=>act(async()=>{element.value=value;element.dispatchEvent(new window.Event('change',{bubbles:true}));});
+  await select(document.querySelector('.phase-picker select'),'b');
+  await select(document.querySelectorAll('.phase-picker select')[1],'quantitative');
+  assert.equal(saved().trainingPhase,'b');assert.equal(saved().stageBDomain,'quantitative');
+  await click(button('לאימון'));
+  assert.ok(saved().active.rounds.every(round=>round.question.category==='quantitative'));
+  const snapshot=saved().active.rounds;
+  await click(button('שמירה והפסקה'));
+  await select(document.querySelector('.phase-picker select'),'a');
+  await unmount();await mount();
+  assert.equal(document.querySelector('.phase-picker select').value,'a');
+  await click(button('ממשיכים את'));
+  assert.equal(saved().active.phase,'b');assert.deepEqual(saved().active.rounds,snapshot);
+});

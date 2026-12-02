@@ -346,5 +346,55 @@
       "merfolk",
       "winged-serpent"
     ]
+  },
+  "realmsArtwork": {
+    "id": "openai-imagegen-realms",
+    "tool": "OpenAI built-in imagegen",
+    "createdOn": "2026-12-01",
+    "description": "Eight original full-color fantasy characters generated for this app, kept at their native resolution with transparency. Not claimed to be CC0 or public domain.",
+    "prompts": "public/licenses/realms-art-prompts.json",
+    "assets": [
+      "realms/lantern-scout",
+      "realms/moss-guardian",
+      "realms/river-weaver",
+      "realms/ember-smith",
+      "realms/moon-antler",
+      "realms/sunwing",
+      "realms/bloom-sprite",
+      "realms/crystal-badger"
+    ]
+  },
+  "tolkienArtwork": {
+    "id": "openai-imagegen-tolkien",
+    "tool": "OpenAI built-in imagegen",
+    "createdOn": "2026-12-01",
+    "description": "24 newly drawn book-inspired Tolkien character illustrations; native resolution and alpha preserved. No public-domain or official-endorsement claim. The user is handling reuse permissions for the underlying characters.",
+    "prompts": "public/licenses/tolkien-art-prompts.json",
+    "assets": [
+      "tolkien/aragorn",
+      "tolkien/gimli",
+      "tolkien/gandalf",
+      "tolkien/frodo",
+      "tolkien/sam",
+      "tolkien/legolas-v2",
+      "tolkien/boromir",
+      "tolkien/merry",
+      "tolkien/pippin",
+      "tolkien/arwen",
+      "tolkien/galadriel",
+      "tolkien/elrond",
+      "tolkien/eowyn",
+      "tolkien/eomer",
+      "tolkien/theoden",
+      "tolkien/faramir",
+      "tolkien/bilbo",
+      "tolkien/treebeard",
+      "tolkien/gollum",
+      "tolkien/sauron",
+      "tolkien/saruman",
+      "tolkien/witch-king",
+      "tolkien/shelob",
+      "tolkien/gwaihir"
+    ]
   }
 }

@@ -1,3 +1,4 @@
+import { seededRandom } from '../src/random.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -47,8 +48,8 @@ test('every creature has local art, documented provenance, and matching animatio
 test('encounters stay in the chosen world, cover every creature and avoid immediate repeats', () => {
   for(const mode of Object.keys(creatureModes)) {
     const choices = new Set();
-    let seed = 91, previous;
-    const random = () => {seed = (Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;};
+    let previous;
+    const random = seededRandom(91);
     for(let i=0;i<5000;i++) {
       const id=chooseEncounter(random,previous,mode);
       assert.equal(creatureCard(id).mode,mode);
@@ -118,4 +119,23 @@ test('voxel world has 20 animated CC0 companions and survives saved-game migrati
   assert.equal(migrated.creatureMode,'voxel');
   assert.deepEqual(migrated.collection,game.collection);
   assert.equal(companionFor({id:'q',creature:'voxel-golem'},'voxel',123),'voxel-golem');
+});
+
+test('original Fantasy Cuties companions have sharp transparent artwork and survive saved-game migration', () => {
+  const roster = creaturesForMode('realms');
+  const artwork = JSON.parse(read('src/creature-art.json'));
+  assert.equal(roster.length, 8);
+  assert.equal(creatureModes.realms.name, 'Fantasy Cuties');
+  for (const creature of roster) {
+    const card = creatureCard(creature.id);
+    const png = read(`public/${card.image}`);
+    assert.ok(png.readUInt32BE(16) >= 1024 && png.readUInt32BE(20) >= 1024);
+    assert.ok([4, 6].includes(png[25]), 'original alpha channel retained');
+    assert.equal(card.pixelated, false);
+    assert.equal(artwork[creature.asset].source, 'openai-imagegen-realms');
+  }
+  const game = { creatureMode: 'realms', history: [], collection: { 'realms-lantern-scout': 2, bat: 1 } };
+  const restored = migrateCreatureGame(JSON.parse(JSON.stringify(game)));
+  assert.equal(restored.creatureMode, 'realms');
+  assert.deepEqual(restored.collection, game.collection);
 });

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { zipSync, strToU8 } from 'fflate';
 import { themeFixture } from './fixtures/theme.js';
 import { parseThemeZip, readTheme, THEME_KEY, MAX_THEME_BYTES } from '../src/theme-storage.js';
-import { fixedTests, createAttempt, generatedOnlyGame } from '../src/model.js';
+import { createAttempt, generatedOnlyGame } from '../src/model.js';
+import { fixedTests } from '../src/practice-catalog.js';
 import { installTheme, creatureCard, chooseEncounter, companionFor } from '../src/creatures.js';
 
 const image = Uint8Array.from([137,80,78,71,13,10,26,10]);

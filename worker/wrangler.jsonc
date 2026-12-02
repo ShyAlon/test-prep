@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gifted-explanations",
+  "main": "index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "vars": {
+    "FIREBASE_PROJECT_ID": "gifted-test-prep-2026",
+    "ALLOWED_ORIGINS": "https://shyalon.github.io,http://localhost:5173,http://127.0.0.1:5173",
+    "GEMINI_MODEL": "gemini-3.5-flash-lite",
+    "EXPLANATION_MONTHLY_LIMIT": "2000"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gifted-explanations",
+      "database_id": "27414045-cca6-422c-95f5-780e57a9d8e8",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "account_id": "f2976be643acbad859d40b741fc0fada"
+}

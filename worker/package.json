@@ -1,0 +1,14 @@
+{
+  "name": "gifted-explanations-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "login": "wrangler login",
+    "db:create": "wrangler d1 create gifted-explanations",
+    "db:migrate": "wrangler d1 migrations apply gifted-explanations --remote"
+  },
+  "dependencies": { "jose": "^6.1.0" },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}

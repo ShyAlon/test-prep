@@ -3,9 +3,7 @@ import assert from 'node:assert/strict';
 import { numericalTemplates, generateNumerical, generatePractice } from '../src/question-generator.js';
 import { createAttempt, generatedOnlyGame } from '../src/model.js';
 
-function rng(seed) {
-  return () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 2 ** 32; };
-}
+import { seededRandom as rng } from '../src/random.js';
 
 test('notebooks costing 6 each, quantity 2, payment 19 have change 7 after answer shuffling and saving', () => {
   const template = numericalTemplates.find(item => item.id === 'change');

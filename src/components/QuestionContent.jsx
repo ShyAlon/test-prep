@@ -1,4 +1,10 @@
 import React from 'react';
+import { ReasoningFrame } from './ReasoningDiagram.jsx';
+export { QuestionDiagram } from './ReasoningDiagram.jsx';
+
+export function QuestionOption({ question, index }) {
+  return question.visualChoices?.[index] ? <span className="visual-choice"><ReasoningFrame frame={question.visualChoices[index]} /></span> : <QuestionText text={question.choices[index]} />;
+}
 
 export function QuestionText({ text, direction = 'auto' }) {
   const parts = text?.split(/([A0-9][A0-9,.]*(?:\s*[+×✕÷:−=*-]\s*(?:[A0-9][A0-9,.]*|__))+)/g);
@@ -68,7 +74,7 @@ export function AnswerText({ question, index, label, className = 'review-answer'
   return (
     <p className={className}>
       {label && <b>{label} </b>}
-      <QuestionText text={question.choices[index]} />
+      <QuestionOption question={question} index={index} />
     </p>
   );
 }

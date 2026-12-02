@@ -91,7 +91,7 @@ test('history and review render saved generated snapshots without a booklet bank
 
 test('avatar menu exposes the selected voxel world alongside existing worlds', () => {
   const html = render(AvatarMenu, {user:{displayName:'Test'},mode:'voxel',changeMode(){}});
-  assert.equal((html.match(/type="radio"/g) ?? []).length,4);
+  assert.equal((html.match(/type="radio"/g) ?? []).length,6);
   assert.match(html, /aria-label="עולם הקוביות"[^>]*checked=""[^>]*value="voxel"/);
   assert.match(html, /20 יצורים/);
   assert.match(html, /voxel-knight.png/);

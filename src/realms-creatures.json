@@ -1,0 +1,74 @@
+[
+  {
+    "id": "realms-lantern-scout",
+    "name": "סיירת הפנסים",
+    "english": "Lantern Scout",
+    "asset": "realms/lantern-scout",
+    "color": "air",
+    "rarity": "standard",
+    "mode": "realms"
+  },
+  {
+    "id": "realms-moss-guardian",
+    "name": "שומר הטחב",
+    "english": "Moss Guardian",
+    "asset": "realms/moss-guardian",
+    "color": "earth",
+    "rarity": "standard",
+    "mode": "realms"
+  },
+  {
+    "id": "realms-river-weaver",
+    "name": "אורגת הנהר",
+    "english": "River Weaver",
+    "asset": "realms/river-weaver",
+    "color": "water",
+    "rarity": "epic",
+    "mode": "realms"
+  },
+  {
+    "id": "realms-ember-smith",
+    "name": "נפח הגחלים",
+    "english": "Ember Smith",
+    "asset": "realms/ember-smith",
+    "color": "fire",
+    "rarity": "standard",
+    "mode": "realms"
+  },
+  {
+    "id": "realms-moon-antler",
+    "name": "אייל הירח",
+    "english": "Moon Antler",
+    "asset": "realms/moon-antler",
+    "color": "psychic",
+    "rarity": "legendary",
+    "mode": "realms"
+  },
+  {
+    "id": "realms-sunwing",
+    "name": "כנף השמש",
+    "english": "Sunwing",
+    "asset": "realms/sunwing",
+    "color": "air",
+    "rarity": "mythical",
+    "mode": "realms"
+  },
+  {
+    "id": "realms-bloom-sprite",
+    "name": "פיית הפריחה",
+    "english": "Bloom Sprite",
+    "asset": "realms/bloom-sprite",
+    "color": "fairy",
+    "rarity": "epic",
+    "mode": "realms"
+  },
+  {
+    "id": "realms-crystal-badger",
+    "name": "גירית הבדולח",
+    "english": "Crystal Badger",
+    "asset": "realms/crystal-badger",
+    "color": "grass",
+    "rarity": "standard",
+    "mode": "realms"
+  }
+]

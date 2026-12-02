@@ -1,6 +1,9 @@
+import { seedFor, seededRandom } from './random.js';
 import { assignCombat, combatStats } from './combat-rules.js';
 import { readTheme } from './theme-storage.js';
 import artwork from './creature-art.json' with { type: 'json' };
+import realms from './realms-creatures.json' with { type: 'json' };
+import tolkien from './tolkien-creatures.json' with { type: 'json' };
 // Creature names from SRD 5.2.1 (CC BY 4.0); Hebrew labels are our translations.
 // Artwork provenance (including generated illustrations) is in public/licenses/ATTRIBUTION.txt.
 const originalCreatures = [
@@ -221,8 +224,22 @@ export const creatures = [
   ...mythology,
   ...animals,
   ...voxels,
+  ...realms,
+  ...tolkien,
 ];
 export const creatureModes = {
+  tolkien: {
+    name: 'שר הטבעות',
+    description: 'ארגורן, גימלי, גנדלף, פרודו וחברים מהארץ התיכונה',
+    avatar: 'tolkien-gandalf',
+    companion: 'tolkien-frodo',
+  },
+  realms: {
+    name: 'Fantasy Cuties',
+    description: 'עולם פנטזיה מקורי של סיירים, קסמים וחברים מופלאים',
+    avatar: 'realms-lantern-scout',
+    companion: 'realms-moss-guardian',
+  },
   srd: {
     name: 'יצורי SRD',
     description: 'יצורי פנטזיה ובעלי חיים מתוך SRD',
@@ -313,13 +330,7 @@ export function companionFor(round, mode = 'srd', attemptId = '', answer) {
   mode = validMode(mode);
   const answerId = creatureId(round.creature);
   if (creatureCard(answerId).mode === mode) return answerId;
-  let seed = 2166136261;
-  for (const char of `${attemptId}:${round.id}:${mode}`)
-    seed = Math.imul(seed ^ char.charCodeAt(0), 16777619) >>> 0;
-  const random = () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 2 ** 32;
-  };
+  const random = seededRandom(seedFor(`${attemptId}:${round.id}:${mode}`));
   return chooseEncounter(random, null, mode);
 }
 export function migrateCreatureGame(game) {

@@ -1,0 +1,218 @@
+[
+  {
+    "id": "tolkien-aragorn",
+    "name": "ארגורן",
+    "english": "Aragorn",
+    "asset": "tolkien/aragorn",
+    "color": "earth",
+    "rarity": "legendary",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-gimli",
+    "name": "גימלי",
+    "english": "Gimli",
+    "asset": "tolkien/gimli",
+    "color": "earth",
+    "rarity": "standard",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-gandalf",
+    "name": "גנדלף",
+    "english": "Gandalf",
+    "asset": "tolkien/gandalf",
+    "color": "psychic",
+    "rarity": "mythical",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-frodo",
+    "name": "פרודו",
+    "english": "Frodo",
+    "asset": "tolkien/frodo",
+    "color": "fairy",
+    "rarity": "standard",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-sam",
+    "name": "סם",
+    "english": "Samwise Gamgee",
+    "asset": "tolkien/sam",
+    "color": "grass",
+    "rarity": "standard",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-legolas",
+    "name": "לגולס",
+    "english": "Legolas",
+    "asset": "tolkien/legolas-v2",
+    "color": "air",
+    "rarity": "epic",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-boromir",
+    "name": "בורומיר",
+    "english": "Boromir",
+    "asset": "tolkien/boromir",
+    "color": "fire",
+    "rarity": "standard",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-merry",
+    "name": "מרי",
+    "english": "Meriadoc Brandybuck",
+    "asset": "tolkien/merry",
+    "color": "earth",
+    "rarity": "standard",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-pippin",
+    "name": "פיפין",
+    "english": "Peregrin Took",
+    "asset": "tolkien/pippin",
+    "color": "air",
+    "rarity": "standard",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-arwen",
+    "name": "ארוון",
+    "english": "Arwen",
+    "asset": "tolkien/arwen",
+    "color": "fairy",
+    "rarity": "epic",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-galadriel",
+    "name": "גלדריאל",
+    "english": "Galadriel",
+    "asset": "tolkien/galadriel",
+    "color": "fairy",
+    "rarity": "mythical",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-elrond",
+    "name": "אלרונד",
+    "english": "Elrond",
+    "asset": "tolkien/elrond",
+    "color": "psychic",
+    "rarity": "legendary",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-eowyn",
+    "name": "אאווין",
+    "english": "Éowyn",
+    "asset": "tolkien/eowyn",
+    "color": "air",
+    "rarity": "standard",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-eomer",
+    "name": "אאומר",
+    "english": "Éomer",
+    "asset": "tolkien/eomer",
+    "color": "earth",
+    "rarity": "standard",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-theoden",
+    "name": "תאודן",
+    "english": "Théoden",
+    "asset": "tolkien/theoden",
+    "color": "grass",
+    "rarity": "epic",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-faramir",
+    "name": "פרמיר",
+    "english": "Faramir",
+    "asset": "tolkien/faramir",
+    "color": "grass",
+    "rarity": "standard",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-bilbo",
+    "name": "בילבו",
+    "english": "Bilbo Baggins",
+    "asset": "tolkien/bilbo",
+    "color": "psychic",
+    "rarity": "standard",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-treebeard",
+    "name": "זקן־עץ",
+    "english": "Treebeard",
+    "asset": "tolkien/treebeard",
+    "color": "grass",
+    "rarity": "epic",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-gollum",
+    "name": "גולום",
+    "english": "Gollum",
+    "asset": "tolkien/gollum",
+    "color": "water",
+    "rarity": "standard",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-sauron",
+    "name": "סאורון",
+    "english": "Sauron",
+    "asset": "tolkien/sauron",
+    "color": "fire",
+    "rarity": "legendary",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-saruman",
+    "name": "סרומן",
+    "english": "Saruman",
+    "asset": "tolkien/saruman",
+    "color": "psychic",
+    "rarity": "epic",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-witch-king",
+    "name": "מלך הנזגול",
+    "english": "Witch-king of Angmar",
+    "asset": "tolkien/witch-king",
+    "color": "air",
+    "rarity": "legendary",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-shelob",
+    "name": "שילוב",
+    "english": "Shelob",
+    "asset": "tolkien/shelob",
+    "color": "earth",
+    "rarity": "epic",
+    "mode": "tolkien"
+  },
+  {
+    "id": "tolkien-gwaihir",
+    "name": "גוואיהיר",
+    "english": "Gwaihir",
+    "asset": "tolkien/gwaihir",
+    "color": "air",
+    "rarity": "standard",
+    "mode": "tolkien"
+  }
+]

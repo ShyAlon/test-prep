@@ -1,4 +1,5 @@
-import { fixedTests } from '../../src/model.js';
+import { questionCategory, questionTypes, stageBDomainIds } from '../../src/training-phases.js';
+import { allFixedTests as fixedTests } from '../../src/practice-catalog.js';
 
 export const NOTES = [
   ['Login counts', 'Explicit login events were not recorded. Sessions are a proxy: a reload or new tab starts another session; automatic sign-in counts too. Auth last sign-in is a timestamp, not a count.'],
@@ -9,7 +10,8 @@ export const NOTES = [
   ['Date filter', 'From is inclusive and to is exclusive, based on each event timestamp. Dwell intervals crossing a boundary are clipped. First/last activity is within this window; Auth timestamps are account metadata. Timestamps are UTC; active-day counts use Asia/Jerusalem.'],
   ['Outcomes', 'Correct and wrong count only boolean answer outcomes. Missing outcomes stay Unknown. Accuracy excludes unknown outcomes. No answer does not imply wrong.'],
 ];
-const fixed = new Map(fixedTests.flatMap(test => test.questions.map(q => [`${test.id}:${q.id}`,q.passageText ? 'Reading comprehension' : 'Math'])));
+const reasoningLabels = stageBDomainIds.map(id => questionTypes[id].reportLabel);
+const fixed = new Map(fixedTests.flatMap(test => test.questions.map(q => [`${test.id}:${q.id}`,questionTypes[questionCategory(q)].reportLabel])));
 export function aggregateUsage({ batches, users = [], from = -Infinity, to = Infinity }) {
   const identities = new Map(users.map(user => [user.uid,user]));
   const people = new Map(); const questions = new Map(); const seen = new Set();
@@ -27,7 +29,11 @@ export function aggregateUsage({ batches, users = [], from = -Infinity, to = Inf
     all.push({...event,uid:batch.uid,sessionId:batch.sessionId});
   }
   all.sort((a,b)=>a.at-b.at || (a.sequence??0)-(b.sequence??0));
-  const classify=e => e.questionType === 'math' ? 'Math' : e.questionType === 'reading' ? 'Reading comprehension' : fixed.get(`${e.testId}:${e.questionId}`) ?? 'Unknown';
+  const classify = event => {
+    const recorded = questionTypes[event.questionType];
+    return recorded && event.questionType !== 'unknown' ? recorded.reportLabel
+      : fixed.get(`${event.testId}:${event.questionId}`) ?? 'Unknown';
+  };
   for(const e of all) {
     let dwell=0;
     if(e.type==='dwell' && Number.isFinite(e.dwellSeconds) && e.dwellSeconds>=0) {
@@ -64,7 +70,7 @@ export function aggregateUsage({ batches, users = [], from = -Infinity, to = Inf
   const detail=[...questions.values()]; const byType=[];
   const summaries=[...people.values()].map(p=>{
     const qs=detail.filter(q=>q.uid===p.uid);
-    for(const type of ['Math','Reading comprehension','Unknown']) {
+    for(const type of ['Math','Reading comprehension','Unknown',...reasoningLabels.filter(type=>qs.some(q=>q.type===type))]) {
       const rows=qs.filter(q=>q.type===type);
       byType.push({uid:p.uid,email:p.email??'',type,seen:rows.length,answered:rows.filter(q=>q.answerAt!==null).length,correct:rows.filter(q=>q.outcome==='Correct').length,wrong:rows.filter(q=>q.outcome==='Wrong').length,hints:rows.reduce((s,q)=>s+q.hints,0),seconds:rows.reduce((s,q)=>s+q.dwell,0)});
     }

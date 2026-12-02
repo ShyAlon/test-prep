@@ -1,11 +1,12 @@
 import { UpdateButton } from './components/UpdateButton.jsx';
 import { ShareButton } from './components/ShareButton.jsx';
 import { createBattle, withChampionSelection, settleChampionLosses } from './battle.js';
-import { recruitCreature, strongestRecruit } from './combat-rules.js';
+import { submitPracticeAnswer } from './practice-rewards.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { signOut } from 'firebase/auth';
 import { createAttempt, moveQuestion, playFeedback, generatedOnlyGame } from './model.js';
-import { creatureCard, companionFor, validMode, localTheme } from './creatures.js';
+import { companionFor, validMode, localTheme } from './creatures.js';
+import { questionCategory } from './training-phases.js';
 import { countCorrect } from './practice-summary.js';
 import { canImportLegacyGame, importLegacyGame, readGame, saveGame } from './profile-storage.js';
 import { Magnifier } from './Magnifier.jsx';
@@ -68,8 +69,8 @@ export function App({ user, auth }) {
           testId: active.testId,
           attemptId: String(active.id),
           questionId: active.rounds[active.index].id,
-          questionType: active.rounds[active.index].question.passageText ? 'reading' :
-            active.rounds[active.index].question.origin === 'generated' ? 'math' : 'unknown',
+          phase: active.phase ?? 'a',
+          questionType: questionCategory(active.rounds[active.index].question),
           questionIndex: active.index,
           answered: Boolean(active.answers[active.index]),
         }
@@ -130,7 +131,7 @@ export function App({ user, auth }) {
 
   function start(limit, testId = 'practice') {
     if (active && !window.confirm('יש אימון פתוח. להתחיל אימון חדש במקומו?')) return;
-    const attempt = createAttempt(limit, Date.now(), creatureMode, testId);
+    const attempt = createAttempt(limit, Date.now(), creatureMode, testId, { phase: game.trainingPhase, domain: game.stageBDomain });
     behavior.track('test_start', {
       testId: attempt.testId,
       attemptId: String(attempt.id),
@@ -198,38 +199,12 @@ export function App({ user, auth }) {
 
   function submit() {
     checkpoint.current?.();
-    const attempt = current.current.active;
-    if (
-      attempt.choice == null ||
-      attempt.answers[attempt.index] ||
-      attempt.index !== attempt.answers.length
-    )
-      return;
-    const round = attempt.rounds[attempt.index];
-    const question = round.question;
-    const correct = attempt.choice === question.correct;
-    behavior.track('answer_submit', { choice: attempt.choice, correct });
-    const encountered = companionFor(round, current.current.creatureMode, attempt.id);
-    const recorded = {
-      choice: attempt.choice,
-      correct,
-      ms: attempt.questionMs,
-      creature: encountered,
-    };
-    const collection = current.current.collection ?? {};
-    if (correct) {
-      recorded.catchCount = (collection[encountered] ?? 0) + 1;
-      recorded.recruit = recruitCreature(creatureCard(encountered,recorded.catchCount),recorded.ms,question,recorded.catchCount);
-    }
-    update({
-      active: { ...attempt, answers: [...attempt.answers, recorded], pendingQuestion: null },
-      ...(correct ? { collection: { ...collection, [encountered]: recorded.catchCount },
-        collectionStats: { ...current.current.collectionStats,
-          [encountered]:strongestRecruit(current.current.collectionStats?.[encountered],recorded.recruit),
-        },
-      } : {}),
-    });
-    if (current.current.sound) playFeedback(correct);
+    const patch = submitPracticeAnswer(current.current);
+    if (!patch) return;
+    const recorded = patch.active.answers[patch.active.index];
+    behavior.track('answer_submit', { choice: recorded.choice, correct: recorded.correct });
+    update(patch);
+    if (current.current.sound) playFeedback(recorded.correct);
   }
 
   function previous() {
@@ -417,6 +392,8 @@ export function App({ user, auth }) {
             }
             importLegacy={importLegacy}
             game={game}
+            onPhaseChange={trainingPhase => update({ trainingPhase })}
+            onDomainChange={stageBDomain => update({ stageBDomain })}
             start={start}
             resume={() => {
               behavior.track('test_resume');

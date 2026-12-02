@@ -1,3 +1,4 @@
+import { AIExplanation } from './AIExplanation.jsx';
 import { ShareButton } from './ShareButton.jsx';
 import React, { useState, useMemo } from 'react';
 import { createBattle, withChampionSelection } from '../battle.js';
@@ -8,6 +9,7 @@ import { Creature } from './Creature.jsx';
 import { Button } from './UI.jsx';
 import {
   QuestionText,
+  QuestionDiagram,
   ReadingPassage,
   ExplanationContent,
   AnswerText,
@@ -73,6 +75,7 @@ export function Results({ attempt, home, sound=true, onBattleChange, collection,
                       <p className="review-prompt">
                         <QuestionText text={question.prompt} direction={question.direction} />
                       </p>
+                      <QuestionDiagram question={question} />
                       <ReadingPassage question={question} />
                       <AnswerText label="התשובה שלך" question={question} index={answer.choice} />
                       <AnswerText
@@ -83,6 +86,8 @@ export function Results({ attempt, home, sound=true, onBattleChange, collection,
                       {question.explanation && (
                         <ExplanationContent question={question} className="explanation" />
                       )}
+                      {answer.lostCreature && <p className="backpack-loss">חבר יצא מהתיק בעקבות התשובה הזו: <bdi>{answer.lostCreature.name}</bdi>.</p>}
+                      <AIExplanation question={question} />
                     </>
                   )}
                 </div>

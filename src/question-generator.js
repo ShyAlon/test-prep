@@ -1,13 +1,7 @@
+import { shuffle } from './random.js';
+
 // Templates keep quantities, solution rules and difficulty bounds together.
 const integer = (random, min, max) => min + Math.floor(random() * (max - min + 1));
-export function shuffle(values, random) {
-  const result = [...values];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
 
 export const numericalTemplates = [
   {

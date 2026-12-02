@@ -112,3 +112,20 @@ Generated mythology illustrations — 2026-11-26
 Kraken, Cerberus, Phoenix, Hydra, Genie, Gargoyle, Cyclops, Minotaur, Treant, Giant, Merfolk and Winged Serpent.
 Created for this project using OpenAI built-in image_gen; full-color transparent PNG illustrations downsampled to 512px for the game. These are generated assets, not third-party CC0 downloads.
 Prompt set: public/licenses/mythology-art-prompts.json in the source repository.
+
+Fantasy Cuties (saved mode ID: realms) (2026-12-01)
+Eight original fantasy character designs and original Hebrew/English names.
+Artwork generated with OpenAI built-in imagegen for this app on 2026-12-01.
+Individual high-resolution transparent PNGs: public/creatures/realms/.
+Exact generation prompts: realms-art-prompts.json in this directory.
+No Tolkien text, named characters, maps, film stills, logos or actor likenesses are used.
+Generated artwork is not claimed to be licensed under CC0 or in the public domain.
+
+Tolkien character world / שר הטבעות (2026-12-01)
+24 named characters from J. R. R. Tolkien's works; underlying characters and
+names remain subject to their respective rights holders' rights.
+New book-inspired illustrations generated with OpenAI built-in imagegen.
+No film stills, copied movie costumes, actor likenesses or book text are used.
+The user is handling reuse permissions. This record is not a license grant,
+public-domain claim or claim of official endorsement.
+Images: public/creatures/tolkien/; exact prompts: tolkien-art-prompts.json.

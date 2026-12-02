@@ -18,6 +18,8 @@
   },
   "devDependencies": {
     "fake-indexeddb": "^6.2.8",
+    "jose": "^6.2.19",
+    "jsdom": "^31.0.1",
     "vite": "7.3.8"
   },
   "overrides": {

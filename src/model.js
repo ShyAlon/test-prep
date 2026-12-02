@@ -1,22 +1,18 @@
-import fixedTests from './fixed-tests.json' with { type: 'json' };
+import { allFixedTests } from './practice-catalog.js';
+import { seededRandom } from './random.js';
+import { generateStageBPractice } from './stage-b-generator.js';
+import { validTrainingPhase } from './training-phases.js';
 import { generatePractice } from './question-generator.js';
 import { chooseEncounter, migrateCreatureGame } from './creatures.js';
 
-function timestampRandom(timestamp) {
-  let seed = (timestamp ^ Math.floor(timestamp / 4294967296)) >>> 0;
-  return () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-}
-
-export { fixedTests };
-
-export function createAttempt(limit, timestamp, mode = 'srd', testId = 'practice') {
-  const fixed = fixedTests.find(test => test.id === testId);
-  const random = timestampRandom(fixed?.seed ?? timestamp);
+export function createAttempt(limit, timestamp, mode = 'srd', testId = 'practice', options = {}) {
+  const fixed = allFixedTests.find(test => test.id === testId);
+  const phase = validTrainingPhase(fixed?.phase ?? options.phase);
+  const domain = phase === 'b' && !fixed ? options.domain ?? 'all' : 'all';
+  const seed = fixed?.seed ?? timestamp;
+  const random = seededRandom(seed ^ Math.floor(seed / 2 ** 32));
   limit = fixed?.count ?? limit;
-  const generated = fixed ? structuredClone(fixed.questions) : generatePractice(random, limit);
+  const generated = fixed ? structuredClone(fixed.questions) : (phase === 'b' ? generateStageBPractice(random, limit, { domain }) : generatePractice(random, limit));
   let previousCreature;
   const rounds = generated.map((question) => {
     const creature = chooseEncounter(random, previousCreature, mode);
@@ -26,6 +22,8 @@ export function createAttempt(limit, timestamp, mode = 'srd', testId = 'practice
   return {
     id: timestamp,
     testId,
+    phase,
+    domain,
     rounds,
     index: 0,
     answers: [],
@@ -38,7 +36,7 @@ export function createAttempt(limit, timestamp, mode = 'srd', testId = 'practice
 // Keep the user's generated snapshots, collection and preferences intact.
 export function generatedOnlyGame(game) {
   const supported = (attempt) =>
-    (attempt?.testId === 'practice' || fixedTests.some(test => test.id === attempt?.testId)) &&
+    (attempt?.testId === 'practice' || allFixedTests.some(test => test.id === attempt?.testId)) &&
     attempt.rounds?.length > 0 &&
     attempt.rounds.every(
       (round) => round.question && ['generated', 'authored'].includes(round.question.origin),

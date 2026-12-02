@@ -1208,5 +1208,453 @@
       "creatures/frames/grove_watcher/down_idle_7.png"
     ],
     "pixelated": true
+  },
+  "realms/lantern-scout": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-realms",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "realms/lantern-scout.png"
+    ]
+  },
+  "realms/moss-guardian": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-realms",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "realms/moss-guardian.png"
+    ]
+  },
+  "realms/river-weaver": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-realms",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "realms/river-weaver.png"
+    ]
+  },
+  "realms/ember-smith": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-realms",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "realms/ember-smith.png"
+    ]
+  },
+  "realms/moon-antler": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-realms",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "realms/moon-antler.png"
+    ]
+  },
+  "realms/sunwing": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-realms",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "realms/sunwing.png"
+    ]
+  },
+  "realms/bloom-sprite": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-realms",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "realms/bloom-sprite.png"
+    ]
+  },
+  "realms/crystal-badger": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-realms",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "realms/crystal-badger.png"
+    ]
+  },
+  "tolkien/aragorn": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/aragorn.png"
+    ]
+  },
+  "tolkien/gimli": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/gimli.png"
+    ]
+  },
+  "tolkien/gandalf": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/gandalf.png"
+    ]
+  },
+  "tolkien/frodo": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/frodo.png"
+    ]
+  },
+  "tolkien/sam": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/sam.png"
+    ]
+  },
+  "tolkien/boromir": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/boromir.png"
+    ]
+  },
+  "tolkien/merry": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/merry.png"
+    ]
+  },
+  "tolkien/pippin": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/pippin.png"
+    ]
+  },
+  "tolkien/arwen": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/arwen.png"
+    ]
+  },
+  "tolkien/galadriel": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/galadriel.png"
+    ]
+  },
+  "tolkien/elrond": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/elrond.png"
+    ]
+  },
+  "tolkien/eowyn": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/eowyn.png"
+    ]
+  },
+  "tolkien/eomer": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/eomer.png"
+    ]
+  },
+  "tolkien/theoden": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/theoden.png"
+    ]
+  },
+  "tolkien/faramir": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/faramir.png"
+    ]
+  },
+  "tolkien/bilbo": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/bilbo.png"
+    ]
+  },
+  "tolkien/treebeard": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/treebeard.png"
+    ]
+  },
+  "tolkien/gollum": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/gollum.png"
+    ]
+  },
+  "tolkien/sauron": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/sauron.png"
+    ]
+  },
+  "tolkien/saruman": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/saruman.png"
+    ]
+  },
+  "tolkien/witch-king": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/witch-king.png"
+    ]
+  },
+  "tolkien/shelob": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/shelob.png"
+    ]
+  },
+  "tolkien/gwaihir": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/gwaihir.png"
+    ]
+  },
+  "tolkien/legolas-v2": {
+    "frames": 0,
+    "nativeSize": [
+      1254,
+      1254
+    ],
+    "displaySize": 65,
+    "source": "openai-imagegen-tolkien",
+    "pixelated": false,
+    "monochrome": false,
+    "files": [
+      "tolkien/legolas-v2.png"
+    ]
   }
 }

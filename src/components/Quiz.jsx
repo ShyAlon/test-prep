@@ -1,11 +1,12 @@
+import { AIExplanation } from './AIExplanation.jsx';
 import { CombatStats } from './CombatStats.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { creatureCard, creatureModes, localTheme } from '../creatures.js';
 import { duration } from '../model.js';
-import { attemptTitle, countCorrect } from '../practice-summary.js';
+import { attemptTitle, countCorrect, questionType } from '../practice-summary.js';
 import { Creature } from './Creature.jsx';
 import { Button } from './UI.jsx';
-import { QuestionText, ReadingPassage, TrainerExplanation } from './QuestionContent.jsx';
+import { QuestionText, ReadingPassage, TrainerExplanation, QuestionDiagram, QuestionOption } from './QuestionContent.jsx';
 
 const letters = ['א', 'ב', 'ג', 'ד'];
 
@@ -68,7 +69,7 @@ export function Quiz({ attempt, question, choice, setChoice, requestHint, pause,
       <section className="question panel">
         <div className="question-meta">
           <span>
-            {attemptTitle(attempt)} · שאלה {attempt.index + 1} מתוך {attempt.rounds.length}
+            {attemptTitle(attempt)}{question.phase === 'b' ? ` · ${questionType(question)}` : ''} · שאלה {attempt.index + 1} מתוך {attempt.rounds.length}
           </span>
           <Button variant="text" onClick={pause}>
             שמירה והפסקה
@@ -99,6 +100,7 @@ export function Quiz({ attempt, question, choice, setChoice, requestHint, pause,
             <span>רמז ✦</span>
           </Button>
         </div>
+        <QuestionDiagram question={question} />
         <ReadingPassage key={`passage-${round.id}`} question={question} />
         <div className="visually-hidden" aria-live="polite">
           {highlighted &&
@@ -111,7 +113,7 @@ export function Quiz({ attempt, question, choice, setChoice, requestHint, pause,
           key={`answers-${round.id}`}
         >
           <legend className="visually-hidden">בחירת תשובה</legend>
-          {question.choices.map((option, index) => {
+          {question.choices.map((_, index) => {
             const style =
               answer && index === question.correct
                 ? 'correct'
@@ -134,7 +136,7 @@ export function Quiz({ attempt, question, choice, setChoice, requestHint, pause,
                 <span className="answer-letter" aria-hidden="true">
                   {letters[index]}
                 </span>
-                <QuestionText text={option} />
+                <QuestionOption question={question} index={index} />
               </label>
             );
           })}
@@ -163,14 +165,17 @@ export function Quiz({ attempt, question, choice, setChoice, requestHint, pause,
               )}
               {!answer.correct && (
                 <>
+                  {answer.lostCreature && <p className="backpack-loss">
+                    חבר יצא מהתיק: <bdi>{answer.lostCreature.name}</bdi>. ממשיכים להתאמן ולאסוף חברים!
+                  </p>}
                   <p>
                     התשובה שבחרתם: {letters[answer.choice]} —{' '}
-                    <QuestionText text={question.choices[answer.choice]} /> (לא נכונה).
+                    <QuestionOption question={question} index={answer.choice} /> (לא נכונה).
                   </p>
                   <p>
                     <strong>
                       התשובה הנכונה: {letters[question.correct]} —{' '}
-                      <QuestionText text={question.choices[question.correct]} />.
+                      <QuestionOption question={question} index={question.correct} />.
                     </strong>
                   </p>
                 </>
@@ -184,6 +189,7 @@ export function Quiz({ attempt, question, choice, setChoice, requestHint, pause,
           </div>
         )}
         {answer && question.explanation && <TrainerExplanation question={question} noun={noun} />}
+        {answer && <AIExplanation key={round.id} question={question} />}
       </section>
     </>
   );
