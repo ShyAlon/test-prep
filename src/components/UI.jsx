@@ -45,7 +45,7 @@ export function Modal({
   onClose,
   className = '',
   headerClassName = '',
-  closeLabel = 'סגירה ✕',
+  closeLabel = 'סגירת החלון',
   children,
 }) {
   const dialog = useRef(null);
@@ -68,7 +68,7 @@ export function Modal({
   }, []);
   const content = (
     <dialog
-      ref={dialog} className={`modal ${className}`.trim()}
+      ref={dialog} dir="rtl" lang="he" className={`modal ${className}`.trim()}
       onClose={event => { if (!event.currentTarget.open) onClose(); }} aria-labelledby={titleId}
       onKeyDown={event => {
         if (event.key !== 'Tab') return;
@@ -94,8 +94,12 @@ export function Modal({
           <h2 id={titleId}>{title}</h2>
           {subtitle && <p>{subtitle}</p>}
         </div>
-        <Button variant="text" autoFocus onClick={() => dialog.current.close()}>
-          {closeLabel}
+        <Button variant="plain" className="modal-close" autoFocus aria-label={closeLabel}
+          title={closeLabel} onClick={() => dialog.current.close()}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="2" strokeLinecap="round" aria-hidden="true" focusable="false">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
         </Button>
       </header>
       {children}

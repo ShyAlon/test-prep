@@ -196,9 +196,9 @@ test('one free test across phases: gate, cancel, explicit beta checkout and retu
   await click(button('להתחלת ההרשמה למנוי'));
   assert.equal(membership.activations,0);
   await click(button('בחירת מנוי הבטא'));
-  assert.ok(text().includes('Free while in Beta'));assert.ok(text().includes('₪0'));
+  assert.ok(text().includes('בחינם בתקופת הבטא'));assert.ok(!text().includes('Free while in Beta'));assert.ok(text().includes('₪0'));
   assert.equal(document.querySelectorAll('input[autocomplete="cc-number"]').length,0);
-  await click(button('סגירה'));
+  await click(document.querySelector('.modal-close'));
   assert.equal(membership.activations,0,'Closing checkout must not activate a subscription');
   await click(button('ממשיכים את'));
   assert.deepEqual(saved().active,original,'Trial remains resumable without subscribing');
@@ -282,7 +282,23 @@ for(const [label,initial,expected] of [
   assert.ok(dialog.textContent.includes(expected));
   assert.ok(dialog.textContent.includes('עדכוני האפליקציה'));
   assert.equal(document.querySelector('.topbar-menu').open,false);
-  await click(button('סגירה'));
+  await click(document.querySelector('.modal-close'));
   assert.equal(document.querySelector('dialog'),null);
   assert.equal(document.activeElement,document.querySelector('.topbar-menu > summary'));
+});
+
+test('header avatar opens account details and the icon-only close restores focus to the avatar',async()=>{
+  localStorage.clear();await mount();
+  const avatar=document.querySelector('.account-avatar-button');
+  assert.equal(avatar.getAttribute('aria-haspopup'),'dialog');
+  avatar.focus();await click(avatar);
+  const dialog=document.querySelector('dialog[open]');assert.ok(dialog);
+  assert.equal(dialog.dir,'rtl');assert.equal(dialog.lang,'he');
+  assert.ok(dialog.textContent.includes('חשבון ועדכונים'));
+  const close=dialog.querySelector('.modal-close');
+  assert.equal(close.textContent.trim(),'');
+  assert.equal(close.getAttribute('aria-label'),'סגירת החלון');
+  assert.ok(close.querySelector('svg[aria-hidden="true"]'));
+  await click(close);assert.equal(document.querySelector('dialog'),null);
+  assert.equal(document.activeElement,avatar);
 });

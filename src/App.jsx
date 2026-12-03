@@ -280,7 +280,7 @@ export function App({ user, auth, membershipClient }) {
         <div className="topbar-inner">
           <div className="header-brand-account">
             <Brand onClick={pause} theme={creatureMode === localTheme?.mode ? localTheme : null} />
-            <AccountIdentity user={user} signingOut={signingOut} logout={logout} />
+            <AccountIdentity user={user} signingOut={signingOut} logout={logout} openAccount={()=>{checkpoint.current?.();setDialog('account');}} />
           </div>
           <div className="utilities">
             <Button

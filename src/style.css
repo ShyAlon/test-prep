@@ -613,3 +613,17 @@ body:has(.modal[open]) { overflow: hidden; }
 .account-status .account-status-label { color:var(--ink); font-weight:800; }
 .account-updates { display:grid; gap:12px; padding-top:18px; border-top:1px solid var(--line); }
 @media(max-width:600px) { .account-dialog-content { padding:18px; } }
+
+.account-avatar-button { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; padding:0; border:0; border-radius:50%; background:transparent; color:inherit; }
+.account-avatar-button:hover { box-shadow:0 0 0 4px #ffffff20; }
+.account-avatar-button:focus-visible { outline-color:var(--yellow); }
+.modal { text-align:start; }
+.modal-close { display:grid; place-items:center; width:44px; height:44px; padding:0; border:1px solid #b8d7cb; border-radius:50%; background:#ffffffb3; color:var(--teal); cursor:pointer; }
+.modal-close:hover { border-color:var(--teal); background:#d8eee5; }
+.modal-close:active { background:#c9e3d6; }
+.modal-close:focus-visible { outline:3px solid #13635755; outline-offset:3px; }
+.modal .text-button { justify-self:start; text-align:start; }
+.modal-header > div { text-align:start; }
+.subscription-content, .account-dialog-content { text-align:start; }
+.subscription-total { text-align:start; }
+.subscription-success { margin-inline-start:0; margin-inline-end:auto; }

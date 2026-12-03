@@ -1,3 +1,4 @@
+import { betaOfferLabel } from '../subscription-offer.js';
 import { fixedTestsForPhase } from '../practice-catalog.js';
 import { trainingPhases, stageBDomains, validTrainingPhase } from '../training-phases.js';
 import React, { useState } from 'react';
@@ -78,7 +79,7 @@ export function Home({
         {membership && <section className="membership-banner panel" aria-label="מנוי ואימון ראשון">
           <div>
             <strong>{membership.loading ? 'בודקים את המנוי…' : membership.error ? 'לא הצלחנו לבדוק את המנוי' : membership.value?.subscription ? 'מנוי בטא פעיל ✓' : membership.value?.trialAttemptId ? 'כדי להתחיל מבחן נוסף, מפעילים מנוי' : 'המבחן הראשון עלינו'}</strong>
-            <p>{membership.value?.subscription ? 'כל האימונים פתוחים · Free while in Beta' : 'מבחן ראשון אחד בחינם לשני השלבים. מנוי הבטא בחינם לאחר אישור ההפעלה.'}</p>
+            <p>{membership.value?.subscription ? `כל האימונים פתוחים · ${betaOfferLabel}` : 'מבחן ראשון אחד בחינם לשני השלבים. מנוי הבטא בחינם לאחר אישור ההפעלה.'}</p>
           </div>
           {membership.error ? <Button variant="text" onClick={membership.reload}>בדיקה מחדש</Button> : <Button variant="text" disabled={membership.loading || starting} onClick={subscribe}>{membership.value?.subscription ? 'פרטי המנוי' : 'לפרטי מנוי הבטא'}</Button>}
         </section>}

@@ -1,3 +1,4 @@
+import { betaOfferLabel } from '../subscription-offer.js';
 import React from 'react';
 import { Modal, Button } from './UI.jsx';
 import { UserAvatar, accountName } from './UserAvatar.jsx';
@@ -15,7 +16,7 @@ export function AccountDialog({ user, membership, close, subscribe, beforeUpdate
       </section>
       <section className="account-status" aria-label="מצב החשבון">
         <h3>מצב החשבון</h3><p className="account-status-label" role="status">{status}</p>
-        {subscription ? <p dir="ltr" className="subscription-beta">Free while in Beta</p> : <p>מבחן ניסיון אחד לשלב א׳ או ב׳. כדי להתחיל מבחנים נוספים, מפעילים מנוי בטא בחינם.</p>}
+        {subscription ? <p className="subscription-beta">{betaOfferLabel}</p> : <p>מבחן ניסיון אחד לשלב א׳ או ב׳. כדי להתחיל מבחנים נוספים, מפעילים מנוי בטא בחינם.</p>}
         {membership.error ? <Button variant="text" onClick={membership.reload}>בדיקה מחדש</Button> : <Button variant="text" disabled={membership.loading} onClick={subscribe}>{subscription?'פרטי המנוי':'להרשמה למנוי הבטא'}</Button>}
       </section>
       <section className="account-updates" aria-label="עדכוני האפליקציה">

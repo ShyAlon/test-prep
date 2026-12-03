@@ -163,3 +163,11 @@ test('world selector uses a text-only topic heading when nested in the menu',()=
   assert.doesNotMatch(summary,/<img/);
   assert.ok(html.includes('avatar-options'),'World artwork and controls remain in the expanded section');
 });
+
+test('shared modal uses a Hebrew accessible X rather than a visible close caption',()=>{
+  const html=render(ui.Modal,{title:'בדיקה',onClose(){},children:'תוכן'});
+  assert.match(html,/<dialog[^>]*dir="rtl"[^>]*lang="he"/);
+  assert.match(html,/aria-label="סגירת החלון"/);
+  assert.match(html,/class="modal-close"><svg/);
+  assert.doesNotMatch(html,/סגירה ✕/);
+});
