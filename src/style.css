@@ -627,3 +627,26 @@ body:has(.modal[open]) { overflow: hidden; }
 .subscription-content, .account-dialog-content { text-align:start; }
 .subscription-total { text-align:start; }
 .subscription-success { margin-inline-start:0; margin-inline-end:auto; }
+
+.admin-dashboard { min-width:0; }
+.admin-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:20px; }
+.admin-heading h1 { font-size:clamp(1.7rem,4vw,2.8rem); }
+.admin-filters { display:flex; flex-wrap:wrap; gap:16px; align-items:end; padding:20px; }
+.admin-filters label, .admin-search { display:grid; gap:7px; font-size:.85rem; font-weight:700; color:var(--teal); }
+.admin-filters input, .admin-search input { min-width:0; padding:10px 12px; border:1px solid #a9c6c4; border-radius:10px; background:white; color:var(--ink); }
+.admin-coverage { margin:14px 0; color:#466071; font-size:.85rem; }
+.admin-cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:18px 0; }
+.admin-cards > div { display:grid; gap:8px; padding:18px; }
+.admin-cards strong { font-size:1.7rem; color:var(--teal); }
+.admin-search { max-width:400px; margin-block:16px; }
+.admin-tabs { display:flex; flex-wrap:wrap; gap:6px; padding-block:10px; }
+.admin-tabs button[aria-pressed="true"] { background:#d8eee5; border-radius:9px; color:var(--teal); }
+.admin-export { display:flex; justify-content:flex-end; }
+.admin-table-wrap { overflow-x:auto; max-width:100%; border:1px solid var(--line); border-radius:16px; background:white; }
+.admin-table { border-collapse:collapse; width:100%; font-size:.85rem; }
+.admin-table caption { text-align:start; padding:14px; color:var(--teal); font-weight:800; }
+.admin-table th, .admin-table td { padding:12px; border-bottom:1px solid var(--line); text-align:start; white-space:nowrap; }
+.admin-table th { background:#e8f5f3; }
+.admin-table tbody tr:nth-child(even) { background:#f4faf7; }
+@media(max-width:620px) { .admin-cards { grid-template-columns:repeat(2,minmax(0,1fr)); }.admin-filters { flex-direction:column; align-items:stretch; }.admin-heading { align-items:start; } }
+.admin-pagination { display:flex; align-items:center; justify-content:center; gap:12px; padding:12px; }

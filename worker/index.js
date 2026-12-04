@@ -1,10 +1,11 @@
+import { isAdmin, buildAdminReport, reportWindow } from './admin.js';
 import { getMembership, changeMembership, MembershipError } from './membership.js';
 import { readJsonBody } from './request-body.js';
 import { normalizeQuestion, questionHash, generateExplanation } from './explanation-core.js';
 import { explainWithCache, ExplanationError } from './cache.js';
-import { verifyFirebaseToken } from './auth.js';
+import { verifyFirebaseIdentity } from './auth.js';
 
-export function createHandler({ verify = verifyFirebaseToken, generate = generateExplanation } = {}) {
+export function createHandler({ verify = verifyFirebaseIdentity, generate = generateExplanation, adminReport = buildAdminReport } = {}) {
   return async (request, env) => {
     const origin = request.headers.get('Origin');
     const allowed = (env.ALLOWED_ORIGINS ?? '').split(',').map(s => s.trim());
@@ -15,15 +16,25 @@ export function createHandler({ verify = verifyFirebaseToken, generate = generat
     headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
     headers['Access-Control-Allow-Headers'] = 'Authorization, Content-Type';
     const path = new URL(request.url).pathname;
-    if (!['/explanations','/membership'].includes(path)) return reply({ code: 'not-found' }, 404);
+    if (!['/explanations','/membership','/admin/access','/admin/report'].includes(path)) return reply({ code: 'not-found' }, 404);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
-    if (request.method !== 'POST' && !(path === '/membership' && request.method === 'GET')) return reply({ code: 'method-not-allowed' }, 405);
+    if (request.method !== 'POST' && !(['/membership','/admin/access','/admin/report'].includes(path) && request.method === 'GET')) return reply({ code: 'method-not-allowed' }, 405);
     const token = request.headers.get('Authorization')?.match(/^Bearer (\S+)$/)?.[1];
-    let uid;
+    let uid, identity;
     try {
       if (!token) throw new Error('Missing token');
-      uid = await verify(token, env.FIREBASE_PROJECT_ID);
+      const verified = await verify(token, env.FIREBASE_PROJECT_ID);
+      identity=typeof verified==='string'?{uid:verified,admin:false}:verified;uid=identity.uid;
+      if(!uid)throw new Error('Invalid identity');
     } catch { return reply({ code: 'unauthenticated' }, 401); }
+    if(path.startsWith('/admin/')) {
+      if(!isAdmin(identity,env))return reply({code:'permission-denied'},403);
+      if(request.method!=='GET')return reply({code:'method-not-allowed'},405);
+      if(path==='/admin/access')return reply({admin:true});
+      try {reportWindow(new URL(request.url));}catch{return reply({code:'invalid-argument'},400);}
+      try {return reply(await adminReport(env,new URL(request.url)));}
+      catch{return reply({code:'admin-data-unavailable'},503);}
+    }
     if (path === '/membership' && request.method === 'GET') {
       try { return reply(await getMembership(env.DB,uid)); }
       catch { return reply({code:'unavailable'},503); }

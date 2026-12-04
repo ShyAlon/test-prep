@@ -11,6 +11,7 @@ export const NOTES = [
   ['Outcomes', 'Correct and wrong count only boolean answer outcomes. Missing outcomes stay Unknown. Accuracy excludes unknown outcomes. No answer does not imply wrong.'],
 ];
 const reasoningLabels = stageBDomainIds.map(id => questionTypes[id].reportLabel);
+const activeDayFormat = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'});
 const fixed = new Map(fixedTests.flatMap(test => test.questions.map(q => [`${test.id}:${q.id}`,questionTypes[questionCategory(q)].reportLabel])));
 export function aggregateUsage({ batches, users = [], from = -Infinity, to = Infinity }) {
   const identities = new Map(users.map(user => [user.uid,user]));
@@ -43,7 +44,7 @@ export function aggregateUsage({ batches, users = [], from = -Infinity, to = Inf
     if(!(e.at>=from && e.at<to) && !dwell) continue;
     const p=person(e.uid); p.sessions.add(e.sessionId);
     const activity=Math.min(e.at,Number.isFinite(to)?to-1:e.at);
-    p.days.add(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(activity));
+    p.days.add(activeDayFormat.format(activity));
     const firstActivity=dwell?Math.max(e.at-e.dwellSeconds*1000,from):e.at;
     p.first=p.first===null?firstActivity:Math.min(p.first,firstActivity);p.last=Math.max(p.last??0,activity);
     if(e.type==='test_start'&&e.attemptId)p.starts.add(e.attemptId);

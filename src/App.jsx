@@ -1,3 +1,4 @@
+import { createAdminClient } from './admin-client.js';
 import { createMembershipClient } from './membership-client.js';
 import { useMembership } from './useMembership.js';
 import { SubscriptionDialog } from './components/SubscriptionDialog.jsx';
@@ -5,7 +6,7 @@ import { AccountDialog } from './components/AccountDialog.jsx';
 import { ShareButton } from './components/ShareButton.jsx';
 import { createBattle, withChampionSelection, settleChampionLosses } from './battle.js';
 import { submitPracticeAnswer } from './practice-rewards.js';
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo, lazy, Suspense } from 'react';
 import { signOut } from 'firebase/auth';
 import { createAttempt, moveQuestion, playFeedback, generatedOnlyGame } from './model.js';
 import { companionFor, validMode, localTheme } from './creatures.js';
@@ -24,7 +25,9 @@ import { Quiz } from './components/Quiz.jsx';
 import { Results } from './components/Results.jsx';
 import { BottomBar } from './components/BottomBar.jsx';
 
-export function App({ user, auth, membershipClient }) {
+const AdminDashboard = lazy(()=>import('./components/AdminDashboard.jsx').then(module=>({default:module.AdminDashboard})));
+
+export function App({ user, auth, membershipClient, adminClient }) {
   const topbar = useRef(null);
   const bottomBar = useRef(null);
   useEffect(() => {
@@ -54,6 +57,9 @@ export function App({ user, auth, membershipClient }) {
   const current = useRef(game);
   const client=useMemo(()=>membershipClient ?? createMembershipClient(auth),[auth,membershipClient]);
   const membership=useMembership(client,game);
+  const adminService=useMemo(()=>adminClient ?? createAdminClient(auth),[auth,adminClient]);
+  const [adminAllowed,setAdminAllowed]=useState(false);
+  useEffect(()=>{let active=true;adminService.access().then(allowed=>{if(active)setAdminAllowed(allowed===true);}).catch(()=>{if(active)setAdminAllowed(false);});return()=>{active=false;};},[adminService]);
   const [starting,setStarting]=useState(false);
   const startingRef=useRef(false);
   const [startError,setStartError]=useState('');
@@ -365,6 +371,7 @@ export function App({ user, auth, membershipClient }) {
                 onClick={()=>{checkpoint.current?.();setDialog('account');}}>
                 חשבון ועדכונים <span aria-hidden="true">←</span>
               </Button>
+              {adminAllowed && <Button variant="plain" className="menu-dialog-trigger" onClick={()=>{pause();go('admin');}}>ניהול המערכת <span aria-hidden="true">←</span></Button>}
             </TopBarMenu>
           </div>
         </div>
@@ -392,7 +399,7 @@ export function App({ user, auth, membershipClient }) {
             {accountError}
           </p>
         )}
-        {view === 'quiz' && question ? (
+        {view === 'admin' && adminAllowed ? <Suspense fallback={<p role="status">טוענים את מסך הניהול…</p>}><AdminDashboard client={adminService} home={pause} /></Suspense> : view === 'quiz' && question ? (
           <Quiz
             attempt={active}
             mode={creatureMode}
@@ -451,7 +458,7 @@ export function App({ user, auth, membershipClient }) {
           />
         )}
       </main>
-      {dialog==='account' && <AccountDialog user={user} membership={membership}
+      {dialog==='account' && <AccountDialog user={user} membership={membership} isAdmin={adminAllowed} openAdmin={()=>{setDialog(null);pause();go('admin');}}
         close={()=>setDialog(null)}
         subscribe={()=>{setSubscriptionRequest(null);setDialog('subscription');}}
         beforeUpdate={()=>{checkpoint.current?.();saveGame(current.current,user.uid);}} />}

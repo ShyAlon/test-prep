@@ -4,7 +4,7 @@ import { Modal, Button } from './UI.jsx';
 import { UserAvatar, accountName } from './UserAvatar.jsx';
 import { UpdateButton } from './UpdateButton.jsx';
 
-export function AccountDialog({ user, membership, close, subscribe, beforeUpdate }) {
+export function AccountDialog({ user, membership, close, subscribe, beforeUpdate, isAdmin=false, openAdmin }) {
   const subscription=membership.value?.subscription;
   const status=membership.loading?'בודקים את מצב החשבון…':membership.error?'מצב המנוי אינו זמין כרגע':subscription?'מנוי בטא פעיל':membership.value?.trialAttemptId?'מבחן הניסיון נוצל':'מבחן ניסיון זמין';
   const google=user.providerData?.some(provider=>provider.providerId==='google.com');
@@ -19,6 +19,7 @@ export function AccountDialog({ user, membership, close, subscribe, beforeUpdate
         {subscription ? <p className="subscription-beta">{betaOfferLabel}</p> : <p>מבחן ניסיון אחד לשלב א׳ או ב׳. כדי להתחיל מבחנים נוספים, מפעילים מנוי בטא בחינם.</p>}
         {membership.error ? <Button variant="text" onClick={membership.reload}>בדיקה מחדש</Button> : <Button variant="text" disabled={membership.loading} onClick={subscribe}>{subscription?'פרטי המנוי':'להרשמה למנוי הבטא'}</Button>}
       </section>
+      {isAdmin && <Button variant="text" onClick={openAdmin}>פתיחת ניהול המערכת</Button>}
       <section className="account-updates" aria-label="עדכוני האפליקציה">
         <h3>עדכוני האפליקציה</h3>
         <UpdateButton beforeUpdate={beforeUpdate} showCurrent />

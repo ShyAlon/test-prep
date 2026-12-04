@@ -302,3 +302,25 @@ test('header avatar opens account details and the icon-only close restores focus
   await click(close);assert.equal(document.querySelector('dialog'),null);
   assert.equal(document.activeElement,avatar);
 });
+
+test('admin dashboard is absent for ordinary users and available through protected account/menu entries for admins',async()=>{
+  localStorage.clear();await mount();assert.ok(!text().includes('ניהול המערכת'));await unmount();
+  const {App:AdminApp}=await server.ssrLoadModule('/src/App.jsx');
+  const {demoUsage}=await import('./export-usage.mjs');const {aggregateUsage}=await import('./usage/aggregate.mjs');
+  const source=demoUsage();let calls=0;
+  const adminClient={access:async()=>true,report:async()=>{calls++;return {generatedAt:Date.now(),report:aggregateUsage(source),notes:[],memberships:[],explanationUsage:[],explanationCache:{saved:2,pending:0}};}};
+  root=createRoot(document.getElementById('root'));
+  await act(async()=>root.render(React.createElement(AdminApp,{user:{uid,displayName:'Owner'},auth:{currentUser:null},membershipClient:parityMembership,adminClient})));
+  assert.ok(text().includes('ניהול המערכת'));
+  await click(button('ניהול המערכת'));
+  // Resolve the lazy admin screen before asserting its loaded report.
+  await act(async()=>{await server.ssrLoadModule('/src/components/AdminDashboard.jsx');});
+  for(let i=0;i<20&&!document.querySelector('.admin-table');i++)await act(async()=>{await new Promise(resolve=>setTimeout(resolve,10));});
+  assert.equal(calls,1);assert.ok(text().includes('ניהול מחנה האימונים'));
+  assert.ok(text().includes('learner@example.org'));
+  assert.ok(text().includes('שאלות שנענו'));
+  await click(button('משתמשים'));
+  assert.ok(text().includes('שניות באימון'));
+  await click([...document.querySelectorAll('.admin-tabs button')].find(button=>button.textContent==='שאלות'));
+  assert.ok(text().includes('לפני מענה'));
+});

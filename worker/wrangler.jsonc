@@ -6,6 +6,7 @@
   "workers_dev": true,
   "vars": {
     "FIREBASE_PROJECT_ID": "gifted-test-prep-2026",
+    "ADMIN_UIDS": "KU88BqUyb5XwrqORB3TdP1g4zki2",
     "ALLOWED_ORIGINS": "https://shyalon.github.io,http://localhost:5173,http://127.0.0.1:5173",
     "GEMINI_MODEL": "gemini-3.5-flash-lite",
     "EXPLANATION_MONTHLY_LIMIT": "2000"

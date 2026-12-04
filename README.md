@@ -260,3 +260,9 @@ A newly submitted wrong answer removes one randomly selected owned copy from the
 **שר הטבעות** is a separate built-in world with 24 named Tolkien characters, including Aragorn, Gimli, Gandalf and Frodo. It uses newly generated book-inspired illustrations rather than film stills or actor likenesses. The user is handling reuse permissions; the project does not claim that Tolkien's works are public domain, that this is licensed by the rights holders, or that generated artwork grants rights to the underlying characters. Sources and exact imagegen prompts are recorded in `public/licenses/tolkien-art-prompts.json`. Fantasy Cuties keeps its original eight companions and stable IDs, so its saved progress remains valid.
 
 The header avatar opens account details directly. All shared dialogs use an icon-only close button with a Hebrew accessible label, Hebrew beta-offer messaging and explicit RTL/start alignment. Email addresses, URLs, source quotations and numerical diagrams retain their appropriate writing direction.
+
+## Admin dashboard
+
+A read-only **ניהול המערכת** view is available only to the configured administrator. It includes the spreadsheet exporter's summaries, users, question-type and question-level reports, plus current beta subscriptions and explanation usage/cache counts. Date filters, user search, pagination and CSV downloads are included. Every backend request requires both a signed Firebase admin claim and a server UID allowlist check; no reporting data is bundled in the frontend.
+
+See [Admin dashboard setup and security](docs/admin-dashboard.md) for the configured account, read-only Google service identity, credential handling, role changes, retention limits and tests. The spreadsheet exporter and dashboard share the same aggregation code.
